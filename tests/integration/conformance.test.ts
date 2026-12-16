@@ -1,7 +1,7 @@
 // Twilio response-shape conformance tests.
 //
 // SKIPPED (with a visible reason) unless VOICEML_CONFORMANCE_FIXTURES points at a fixture corpus
-// emitted by callBroadcast's cmd/twilio-conformance-fixtures. The harness
+// emitted by the VoiceML server's cmd/twilio-conformance-fixtures. The harness
 // loads each canonical Twilio response example from the corpus, structurally
 // validates it against the matching TS resource shape, and asserts the
 // key fields (sid, account_sid, api_version) that the SDK and downstream
@@ -15,7 +15,7 @@
 //
 // Run:
 //
-//   VOICEML_CONFORMANCE_FIXTURES=/path/to/callBroadcast/cmd/twilio-conformance-fixtures/fixtures \
+//   VOICEML_CONFORMANCE_FIXTURES=/path/to/server/cmd/twilio-conformance-fixtures/fixtures \
 //     npx vitest run tests/integration/conformance.test.ts
 
 import { describe, test, expect } from 'vitest';
