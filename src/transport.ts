@@ -36,6 +36,21 @@ export const DEFAULT_USER_AGENT = `voiceml-node/${VERSION}`;
 /** Longest `Retry-After` (seconds) the SDK sleeps on before retrying. */
 export const MAX_RETRY_AFTER_SECONDS = 60;
 
+/** Product whose canonical Twilio continuation links a transport may follow. */
+export type PaginationProduct = 'default' | 'messaging' | 'conversations';
+
+/**
+ * Absolute continuation links use Twilio's product hosts for wire compatibility. Only the
+ * origin is rewritten to the configured VoiceML product host; path and query stay verbatim.
+ */
+export const CANONICAL_PAGINATION_ORIGINS: Readonly<
+  Record<PaginationProduct, readonly string[]>
+> = {
+  default: ['https://voice.twilio.com', 'https://monitor.twilio.com', 'https://pricing.twilio.com'],
+  messaging: ['https://messaging.twilio.com'],
+  conversations: ['https://conversations.twilio.com'],
+};
+
 const BACKOFF_BASE_MS = 500;
 const BACKOFF_MAX_MS = 8_000;
 const MAX_REDIRECTS = 5;
@@ -98,6 +113,8 @@ export interface TransportOptions {
   maxRetries?: number;
   /** Override the User-Agent header. Mainly for tests. */
   userAgent?: string;
+  /** @internal Product canonical-pagination allowlist; set by {@link Client}. */
+  paginationProduct?: PaginationProduct;
   /** Inject a custom `fetch` implementation. Defaults to global `fetch`. */
   fetch?: typeof fetch;
 }
@@ -150,6 +167,7 @@ export class Transport {
   readonly #authorization: string | null;
   readonly #fetch: typeof fetch;
   readonly #origin: string;
+  readonly #paginationAliases: ReadonlySet<string>;
 
   constructor(options: TransportOptions = {}) {
     const { accountSid, apiKey } = options;
@@ -179,6 +197,9 @@ export class Transport {
     }
     this.baseUrl = base;
     this.#origin = parsed.origin;
+    this.#paginationAliases = new Set(
+      CANONICAL_PAGINATION_ORIGINS[options.paginationProduct ?? 'default'],
+    );
 
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     if (!Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0) {
@@ -215,8 +236,9 @@ export class Transport {
 
   /**
    * GET a pagination link — a relative `next_page_uri` (path + query) or an absolute
-   * `meta.next_page_url`. The link is resolved against this transport's scheme and host and
-   * must stay on it; anything else raises {@link PaginationError} without sending a request.
+   * `meta.next_page_url`. A canonical Twilio product origin is rewritten to this transport's
+   * configured VoiceML origin without changing its path or query. Any other foreign origin
+   * raises {@link PaginationError} without sending a request or forwarding credentials.
    */
   async getPage<T>(link: string): Promise<T> {
     let target: URL;
@@ -226,9 +248,12 @@ export class Transport {
       throw new PaginationError(`invalid next-page link: ${link}`, { cause: err });
     }
     if (target.origin !== this.#origin) {
-      throw new PaginationError(
-        `refusing to follow next-page link to ${target.origin}; expected ${this.#origin}`,
-      );
+      if (!this.#paginationAliases.has(target.origin)) {
+        throw new PaginationError(
+          `refusing to follow next-page link to ${target.origin}; expected ${this.#origin}`,
+        );
+      }
+      target = new URL(target.pathname + target.search, this.#origin);
     }
     return this.#requestUrl<T>(target, { method: 'GET', path: target.pathname });
   }

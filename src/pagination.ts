@@ -4,8 +4,9 @@
  * - `/2010-04-01` lists carry a relative `next_page_uri` (path + query, including the server's
  *   `PageToken`). It is followed verbatim against the scheme and host that served the page;
  *   iteration stops when it is `null`, empty or absent. The SDK never synthesises `Page=N`.
- * - `/v1` and `/v2` lists carry `meta.next_page_url` (absolute). It is only followed when its
- *   scheme and host equal the configured product host; anything else raises `PaginationError`.
+ * - `/v1` and `/v2` lists carry `meta.next_page_url` (absolute). The configured product origin
+ *   and its canonical Twilio-product alias are accepted; an alias is rewritten to VoiceML with
+ *   path and query unchanged. Every other foreign origin raises `PaginationError`.
  *
  * Iteration is lazy: a page is requested only when the consumer asks for an item beyond the
  * current page, and breaking out of a `for await` loop stops all further requests.

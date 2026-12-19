@@ -26,7 +26,13 @@ import {
   UsageRecordsResource,
   VoiceV1Resource,
 } from './resources/index.js';
-import { DEFAULT_BASE_URL, Transport, type TransportOptions } from './transport.js';
+import {
+  CANONICAL_PAGINATION_ORIGINS,
+  DEFAULT_BASE_URL,
+  Transport,
+  type PaginationProduct,
+  type TransportOptions,
+} from './transport.js';
 
 /**
  * Constructor options for {@link Client}.
@@ -36,7 +42,8 @@ import { DEFAULT_BASE_URL, Transport, type TransportOptions } from './transport.
  * entirely gives a diagnostics-only client: `client.diagnostics.*` works, every other call
  * rejects with `ConfigurationError` before any request is sent.
  */
-export interface ClientOptions extends Omit<TransportOptions, 'fetch' | 'apiKey' | 'accountSid'> {
+export interface ClientOptions
+  extends Omit<TransportOptions, 'fetch' | 'apiKey' | 'accountSid' | 'paginationProduct'> {
   /** Your AccountSid (`AC` + 32 hex). Sent as the HTTP Basic username. */
   accountSid?: string;
   /** Your VoiceML API key. Sent as the HTTP Basic password. */
@@ -130,12 +137,23 @@ export class Client {
       messagingBaseUrl,
       conversationsBaseUrl,
     );
-    this.#transport = new Transport({ ...rest, apiKey, baseUrl: urls.default });
-    this.#messagingTransport = new Transport({ ...rest, apiKey, baseUrl: urls.messaging });
+    this.#transport = new Transport({
+      ...rest,
+      apiKey,
+      baseUrl: urls.default,
+      paginationProduct: 'default',
+    });
+    this.#messagingTransport = new Transport({
+      ...rest,
+      apiKey,
+      baseUrl: urls.messaging,
+      paginationProduct: 'messaging',
+    });
     this.#conversationsTransport = new Transport({
       ...rest,
       apiKey,
       baseUrl: urls.conversations,
+      paginationProduct: 'conversations',
     });
 
     const t = this.#transport;
@@ -182,8 +200,9 @@ export class Client {
 
   /**
    * Fetch the page after `page` — follows `next_page_uri` (2010 lists) or
-   * `meta.next_page_url` (v1/v2 lists) verbatim. Resolves to `null` on the last page. A link
-   * to a host other than the configured product hosts raises {@link PaginationError}.
+   * `meta.next_page_url` (v1/v2 lists). Canonical Twilio product origins are routed to their
+   * configured VoiceML product hosts with path and query unchanged. Resolves to `null` on the
+   * last page. Any other foreign host raises {@link PaginationError} without a request.
    */
   async nextPage<L extends object>(page: L): Promise<L | null> {
     const link = nextPageLink(page);
@@ -221,8 +240,18 @@ export class Client {
       // Relative `next_page_uri`: served by the default product host.
       return this.#transport;
     }
-    for (const t of [this.#transport, this.#messagingTransport, this.#conversationsTransport]) {
-      if (t.origin === absolute.origin) return t;
+    const products: Array<readonly [PaginationProduct, Transport]> = [
+      ['default', this.#transport],
+      ['messaging', this.#messagingTransport],
+      ['conversations', this.#conversationsTransport],
+    ];
+    for (const [product, transport] of products) {
+      if (
+        transport.origin === absolute.origin ||
+        CANONICAL_PAGINATION_ORIGINS[product].includes(absolute.origin)
+      ) {
+        return transport;
+      }
     }
     throw new PaginationError(
       `refusing to follow next-page link to ${absolute.origin}: not a configured product host`,
