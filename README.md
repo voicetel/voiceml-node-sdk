@@ -61,6 +61,21 @@ Requires Node.js 20 or later. Both `import` and `require` work:
 const { Client } = require('@voicetel.com/voiceml');
 ```
 
+### 🌐 Browser (script tag)
+
+Every npm release also ships a self-contained browser bundle under `dist/browser/`, so you can load the SDK from a CDN without a bundler. jsDelivr and unpkg serve it straight from the npm tarball (pin the version in the URL):
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.5/dist/browser/voiceml.global.min.js"></script>
+<!-- or: https://unpkg.com/@voicetel.com/voiceml@0.9.5/dist/browser/voiceml.global.min.js -->
+<script>
+  const { Client } = window.VoiceML;
+  const client = new Client({ accountSid: 'AC…', apiKey: '…' });
+</script>
+```
+
+The bundle exposes the whole SDK on the `VoiceML` global — `Client`, every error class, `computeSignature` / `validateRequest`, and all the exported types at runtime. It is the same code as the ESM/CommonJS builds (the SDK is pure web-platform `fetch`/`URL`/`TextEncoder`), so anything you can do in Node you can do in the browser, subject to the API accepting requests from your origin.
+
 ## 🏁 Quickstart
 
 ```ts
@@ -373,7 +388,8 @@ npm ci
 npm test               # unit + contract tests (no network)
 npm run typecheck      # tsc --noEmit over src and tests
 npm run lint           # eslint
-npm run build          # ESM + CommonJS + .d.ts into dist/
+npm run build          # ESM + CommonJS + .d.ts + browser bundle into dist/
+npm run check:browser  # load both browser script-tag bundles and exercise the VoiceML global
 npm run smoke          # pack, then require/import/type-check from scratch consumers
 npm run check:package  # publint + are-the-types-wrong
 

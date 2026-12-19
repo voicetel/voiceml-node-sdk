@@ -1,8 +1,11 @@
-name: Publish to npm
+name: Publish
 
 # Publishes @voicetel.com/voiceml to npm on every v* tag push, after the full CI workflow
-# (lint, typecheck, tests on every supported Node, package smoke tests) has passed.
-# Uses an automation token stored as the NPM_TOKEN secret at
+# (lint, typecheck, tests on every supported Node, package smoke tests) has passed, and
+# mirrors it to GitHub Packages as @voicetel/voiceml (GitHub Packages requires the scope to
+# be the lowercase org — `@voicetel.com` is not publishable there).
+#
+# npm uses an automation token stored as the NPM_TOKEN secret at
 # https://github.com/voicetel/voiceml-node-sdk/settings/secrets/actions
 #
 # To create the token:
@@ -10,8 +13,9 @@ name: Publish to npm
 #   2. Account settings → Access Tokens → Generate New Token → Automation.
 #   3. Copy the token into the NPM_TOKEN repo secret.
 #
-# Provenance is enabled (`--provenance`) so the published artifact carries
-# a cryptographic attestation of the GitHub Actions run that produced it.
+# Provenance is enabled (`--provenance`) so the npm artifact carries a cryptographic
+# attestation of the GitHub Actions run that produced it. GitHub Packages authenticates with
+# the job's GITHUB_TOKEN (packages: write), not NPM_TOKEN.
 
 on:
   push:
@@ -21,6 +25,7 @@ on:
 permissions:
   contents: read
   id-token: write   # required for `npm publish --provenance`
+  packages: write   # required to publish to GitHub Packages with GITHUB_TOKEN
 
 jobs:
   ci:
@@ -70,3 +75,51 @@ jobs:
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  github-packages:
+    name: Mirror to GitHub Packages
+    needs: ci
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # No registry-url override here: dependencies install from the public npm registry.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Verify tag == package.json version == VERSION constant
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          const="$(sed -n "s/^export const VERSION = '\(.*\)';$/\1/p" src/version.ts)"
+          echo "tag=$tag package.json=$pkg VERSION=$const"
+          if [ "$tag" != "$pkg" ] || [ "$tag" != "$const" ]; then
+            echo "::error::tag v$tag does not match package.json ($pkg) and src/version.ts ($const)"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish to GitHub Packages as @voicetel/voiceml
+        # GitHub Packages only accepts a scope of lowercase letters that matches the org, so
+        # the npm name `@voicetel.com/voiceml` is rewritten for the mirror. Idempotent like the
+        # npm job. The published package's visibility defaults to private; set it to public in
+        # the org's package settings if the mirror should be world-readable.
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$HOME/.npmrc"
+          npm pkg set name=@voicetel/voiceml
+          version=$(node -p "require('./package.json').version")
+          if npm view "@voicetel/voiceml@$version" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then
+            echo "@voicetel/voiceml@$version is already on GitHub Packages — skipping"
+          else
+            npm publish --registry https://npm.pkg.github.com
+          fi

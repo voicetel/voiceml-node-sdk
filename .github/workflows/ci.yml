@@ -56,6 +56,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Load both browser script-tag bundles in a vm context; assert the VoiceML global works.
+      - run: npm run check:browser
       # Pack, install the tarball into CJS / ESM / TS-node16 consumers, require + import + type-check.
       - run: npm run smoke
       # publint --strict + are-the-types-wrong over the packed tarball.
