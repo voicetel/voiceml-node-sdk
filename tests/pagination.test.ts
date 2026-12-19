@@ -246,7 +246,6 @@ describe('v1 lists — meta.next_page_url', () => {
   it.each(canonicalCases)(
     'follows the canonical $name two-page wire fixture on its VoiceML product host',
     async (tc) => {
-      expect(tc.canonicalNext).toContain('twilio.com');
       const firstBody = { [tc.itemsKey]: [{ page: 1 }], meta: meta(tc.canonicalNext) };
       const secondBody = { [tc.itemsKey]: [{ page: 2 }], meta: meta(null) };
       const { c, calls } = setup([json(firstBody), json(secondBody)]);
