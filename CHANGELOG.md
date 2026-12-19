@@ -3,6 +3,17 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.6] - 2026-12-19
+
+### Added
+
+- **Browser distribution** — every release ships a self-contained browser bundle at
+  `dist/browser/voiceml.global.js` and `dist/browser/voiceml.global.min.js`, exposing the SDK
+  as a `window.VoiceML` global so it can be loaded from a `<script>` tag via jsDelivr or unpkg
+  without a bundler. The package's `unpkg` and `jsdelivr` fields point at the minified bundle.
+- **GitHub Packages** — the publish workflow now also mirrors each release to GitHub Packages
+  as `@voicetel/voiceml` on `npm.pkg.github.com`.
+
 ## [0.9.5] - 2026-10-21
 
 ### Added
