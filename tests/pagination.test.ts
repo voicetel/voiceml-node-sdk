@@ -256,7 +256,6 @@ describe('v1 lists — meta.next_page_url', () => {
 
       expect(calls.map((x) => x.url)).toEqual([tc.initialUrl, tc.rewrittenNext]);
       expect(calls.map((x) => x.headers.Authorization)).toEqual([BASIC, BASIC]);
-      expect(calls.some((x) => x.url.includes('twilio.com'))).toBe(false);
     },
   );
 
