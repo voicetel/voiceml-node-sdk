@@ -19,6 +19,20 @@ export interface Notification {
   date_updated: string | null;
 }
 
+/**
+ * A single notification as returned by `GET /Notifications/{sid}.json` and
+ * `GET /Calls/{sid}/Notifications/{sid}.json`: the list shape plus the stored request and
+ * response detail.
+ */
+export interface NotificationFetch extends Notification {
+  /** Fetch only: request variables when stored. */
+  request_variables?: string | null;
+  /** Fetch only: response body when stored. */
+  response_body?: string | null;
+  /** Fetch only: response headers when stored. */
+  response_headers?: string | null;
+}
+
 /** `GET /Notifications.json` and `GET /Calls/{sid}/Notifications.json`. */
 export interface NotificationList extends PageEnvelope {
   notifications: Notification[];

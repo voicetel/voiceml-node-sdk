@@ -39,6 +39,7 @@ interface Recorded {
   pathname: string;
   query: Array<[string, string]>;
   auth: boolean;
+  idempotencyKey: string | null;
   contentType: string | null;
   body: Array<[string, string]> | Record<string, unknown> | null;
 }
@@ -66,6 +67,7 @@ function recordingFetch(sink: Recorded[]): typeof fetch {
       pathname: u.pathname,
       query: [...u.searchParams.entries()],
       auth: typeof headers.Authorization === 'string',
+      idempotencyKey: headers['Idempotency-Key'] ?? null,
       contentType:
         headers['Content-Type'] ?? (init.body instanceof URLSearchParams ? 'form' : null),
       body,
@@ -163,7 +165,7 @@ describe('spec contract', async () => {
   const calls = await walkClient(t);
 
   it('loads the vendored public spec', () => {
-    expect(loadSpec().info.version).toBe('0.9.7');
+    expect(loadSpec().info.version).toBe('0.9.8');
     expect(ops).toHaveLength(346);
   });
 
@@ -247,6 +249,30 @@ describe('spec contract', async () => {
       .filter((id) => !covered.has(id) && !UNCOVERABLE_OPS.includes(id));
     expect(missing).toEqual([]);
     expect(covered.size).toBe(346);
+  });
+
+  it('sends Idempotency-Key exactly on the operations that declare it (54 POSTs)', () => {
+    const declaring = ops.filter((o) => o.headers.has('Idempotency-Key'));
+    expect(declaring).toHaveLength(54);
+    expect(declaring.every((o) => o.method === 'POST')).toBe(true);
+    const problems: string[] = [];
+    const reached = new Set<string>();
+    for (const c of calls) {
+      for (const r of c.requests) {
+        const op = matchOp(ops, r);
+        if (!op) continue;
+        const where = `${c.label} (${c.full ? 'full' : 'minimal'}) → ${op.operationId}`;
+        const declares = op.headers.has('Idempotency-Key');
+        if (!declares && r.idempotencyKey !== null) problems.push(`${where}: sends an undeclared header`);
+        if (declares && c.full) {
+          if (r.idempotencyKey === null) problems.push(`${where}: cannot send Idempotency-Key`);
+          else reached.add(op.operationId);
+        }
+        if (!c.full && r.idempotencyKey !== null) problems.push(`${where}: sends it unasked`);
+      }
+    }
+    expect(problems).toEqual([]);
+    expect([...reached].sort()).toEqual(declaring.map((o) => o.operationId).sort());
   });
 
   it('can send every parameter the spec declares', () => {

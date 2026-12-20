@@ -110,7 +110,8 @@ export interface PricingMessagingCountry {
 export interface PricingPhoneNumberCountry {
   country: string | null;
   iso_country: string | null;
-  phone_number_prices: PricingPhoneNumberPrice[];
+  /** `null` (with every other field) for an `IsoCountry` without pricing data. */
+  phone_number_prices: PricingPhoneNumberPrice[] | null;
   price_unit: string | null;
   url: string | null;
 }
@@ -162,4 +163,8 @@ export interface PricingTrunkingNumber {
 /** Query params for pricing `Countries` list endpoints. */
 export interface ListPricingPageParams {
   PageSize?: number;
+  /** Zero-based page number, echoed with the continuation `PageToken`. */
+  Page?: number;
+  /** Opaque continuation cursor from the previous page's `next_page_url`. */
+  PageToken?: string;
 }

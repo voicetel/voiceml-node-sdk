@@ -1,6 +1,7 @@
 import type {
   ListNotificationsParams,
   Notification,
+  NotificationFetch,
   NotificationList,
 } from '../models/index.js';
 import { paginate } from '../pagination.js';
@@ -24,8 +25,8 @@ export class NotificationsResource extends BaseResource {
     yield* paginate(this.t, await this.list(params));
   }
 
-  async get(notificationSid: string): Promise<Notification> {
-    return this.t.request<Notification>({
+  async get(notificationSid: string): Promise<NotificationFetch> {
+    return this.t.request<NotificationFetch>({
       method: 'GET',
       path: this.path('Notifications', notificationSid),
     });

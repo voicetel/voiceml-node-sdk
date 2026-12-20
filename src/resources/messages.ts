@@ -14,6 +14,7 @@ import type {
 } from '../models/index.js';
 import { paginate } from '../pagination.js';
 import { BaseResource } from './base.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 /** `/Messages` REST resource — VoiceTel's Twilio-compatible SMS / MMS surface. */
 export class MessagesResource extends BaseResource {
@@ -21,7 +22,7 @@ export class MessagesResource extends BaseResource {
    * Send an SMS or MMS. `To` is required, and at least one of `Body` or `MediaUrl` must be
    * supplied (checked client-side before any request is made).
    */
-  async create(body: CreateMessageRequest): Promise<Message> {
+  async create(body: CreateMessageRequest, options: IdempotencyOptions = {}): Promise<Message> {
     const hasBody = typeof body.Body === 'string';
     const hasMedia = Array.isArray(body.MediaUrl) && body.MediaUrl.length > 0;
     if (!hasBody && !hasMedia) {
@@ -29,6 +30,7 @@ export class MessagesResource extends BaseResource {
     }
     return this.t.request<Message>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Messages'),
       form: body,
     });
@@ -52,9 +54,14 @@ export class MessagesResource extends BaseResource {
   }
 
   /** Mutate an existing Message — Twilio-compatible redaction (`Body=""`) or `Status=canceled`. */
-  async update(messageSid: string, body: UpdateMessageRequest): Promise<Message> {
+  async update(
+    messageSid: string,
+    body: UpdateMessageRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Message> {
     return this.t.request<Message>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Messages', messageSid),
       form: body,
     });
@@ -68,9 +75,11 @@ export class MessagesResource extends BaseResource {
   async createFeedback(
     messageSid: string,
     body: CreateMessageFeedbackRequest = {},
+    options: IdempotencyOptions = {},
   ): Promise<MessageFeedback> {
     return this.t.request<MessageFeedback>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Messages', messageSid, 'Feedback'),
       form: body,
     });

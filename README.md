@@ -2,7 +2,7 @@
 
 The official TypeScript / Node client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — VoiceTel's Twilio-compatible voice, messaging and answering-machine-detection API, with end-to-end TypeScript types and dual ESM / CommonJS distribution.
 
-![Version](https://img.shields.io/badge/version-0.9.7-blue)
+![Version](https://img.shields.io/badge/version-0.9.8-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 ![Typed](https://img.shields.io/badge/typed-strict-blue)
@@ -66,8 +66,8 @@ const { Client } = require('@voicetel.com/voiceml');
 Every npm release also ships a self-contained browser bundle under `dist/browser/`, so you can load the SDK from a CDN without a bundler. jsDelivr and unpkg serve it straight from the npm tarball (pin the version in the URL):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.7/dist/browser/voiceml.global.min.js"></script>
-<!-- or: https://unpkg.com/@voicetel.com/voiceml@0.9.7/dist/browser/voiceml.global.min.js -->
+<script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.8/dist/browser/voiceml.global.min.js"></script>
+<!-- or: https://unpkg.com/@voicetel.com/voiceml@0.9.8/dist/browser/voiceml.global.min.js -->
 <script>
   const { Client } = window.VoiceML;
   const client = new Client({ accountSid: 'AC…', apiKey: '…' });
@@ -345,6 +345,22 @@ const client = new Client({ accountSid: 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', ap
 
 const audio = await client.recordings.getAudio('RE0123456789abcdef0123456789abcdef');
 console.log(audio.contentType, audio.body.byteLength);
+```
+
+### Idempotency keys
+
+Every `/2010-04-01` POST except the SIP Domain recording settings update accepts an optional `Idempotency-Key` header. Pass it as the last argument, `{ idempotencyKey }`. If you repeat the same request with the same key and an identical body within 24 hours, the server can replay the first response. Reusing a key with a different body gets a 409 (code 20040, raised as `ConflictError`). Keys are scoped to the account, so use one per logical operation. The header does not change the retry policy above. The Payments `IdempotencyKey` form field is separate and stays in the request body.
+
+```ts
+import { Client } from '@voicetel.com/voiceml';
+
+const client = new Client({ accountSid: 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', apiKey: 'your-api-key' });
+
+const call = await client.calls.create(
+  { To: '+14155550100', From: '+14155550101', Url: 'https://example.com/twiml' },
+  { idempotencyKey: 'order-42-call' },
+);
+console.log(call.sid);
 ```
 
 ## 🩺 Diagnostics

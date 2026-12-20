@@ -114,14 +114,12 @@ export interface CreateIncomingPhoneNumberRequest extends IncomingPhoneNumberSms
   StatusCallback?: string;
   /** HTTP method for `StatusCallback`. */
   StatusCallbackMethod?: HttpMethod;
+  /** CNAM caller-ID lookup on inbound calls to the number. */
+  VoiceCallerIdLookup?: boolean;
 }
 
 /** Body for `POST /IncomingPhoneNumbers/{Local,Mobile,TollFree}` — the typed creates. */
-export interface CreateTypedIncomingPhoneNumberRequest {
-  PhoneNumber: string;
-  VoiceUrl?: string;
-  VoiceMethod?: HttpMethod;
-}
+export type CreateTypedIncomingPhoneNumberRequest = CreateIncomingPhoneNumberRequest;
 
 /** Body for `POST /IncomingPhoneNumbers/{Sid}`. Only the fields you set are changed. */
 export interface UpdateIncomingPhoneNumberRequest extends IncomingPhoneNumberSmsFields {
@@ -135,4 +133,6 @@ export interface UpdateIncomingPhoneNumberRequest extends IncomingPhoneNumberSms
   StatusCallback?: string;
   /** HTTP method for `StatusCallback`. */
   StatusCallbackMethod?: HttpMethod;
+  /** CNAM caller-ID lookup on inbound calls to the number. */
+  VoiceCallerIdLookup?: boolean;
 }

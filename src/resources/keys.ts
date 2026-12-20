@@ -7,6 +7,7 @@ import type {
   UpdateKeyRequest,
 } from '../models/index.js';
 import { BaseResource } from './base.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 /** API signing keys under `/2010-04-01/Accounts/{AccountSid}/Keys`. */
 export class KeysResource extends BaseResource {
@@ -18,9 +19,10 @@ export class KeysResource extends BaseResource {
     });
   }
 
-  async create(body: CreateKeyRequest = {}): Promise<NewKey> {
+  async create(body: CreateKeyRequest = {}, options: IdempotencyOptions = {}): Promise<NewKey> {
     return this.t.request<NewKey>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Keys'),
       form: body,
     });
@@ -33,9 +35,14 @@ export class KeysResource extends BaseResource {
     });
   }
 
-  async update(sid: string, body: UpdateKeyRequest = {}): Promise<Key> {
+  async update(
+    sid: string,
+    body: UpdateKeyRequest = {},
+    options: IdempotencyOptions = {},
+  ): Promise<Key> {
     return this.t.request<Key>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Keys', sid),
       form: body,
     });

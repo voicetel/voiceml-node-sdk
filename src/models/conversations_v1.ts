@@ -492,6 +492,10 @@ export interface ListConversationsV1ParticipantConversationParams {
   Identity?: string;
   Address?: string;
   PageSize?: number;
+  /** Zero-based page number, echoed with the continuation `PageToken`. */
+  Page?: number;
+  /** Opaque continuation cursor from the previous page's `next_page_url`. */
+  PageToken?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -558,6 +562,10 @@ export interface CreateConversationsV1ServiceRequest {
 
 export interface ListConversationsV1PageParams {
   PageSize?: number;
+  /** Zero-based page number, echoed with the continuation `PageToken`. */
+  Page?: number;
+  /** Opaque continuation cursor from the previous page's `next_page_url`. */
+  PageToken?: string;
 }
 
 // ===========================================================================
@@ -842,6 +850,10 @@ export interface ListConversationsV1ServiceParticipantConversationParams {
   Identity?: string;
   Address?: string;
   PageSize?: number;
+  /** Zero-based page number, echoed with the continuation `PageToken`. */
+  Page?: number;
+  /** Opaque continuation cursor from the previous page's `next_page_url`. */
+  PageToken?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -975,6 +987,10 @@ export interface ListConversationsV1ServiceBindingParams {
   BindingType?: ServiceBindingType;
   Identity?: string;
   PageSize?: number;
+  /** Zero-based page number, echoed with the continuation `PageToken`. */
+  Page?: number;
+  /** Opaque continuation cursor from the previous page's `next_page_url`. */
+  PageToken?: string;
 }
 
 // ---------------------------------------------------------------------------

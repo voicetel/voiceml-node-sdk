@@ -131,11 +131,30 @@ export interface RequestOptions {
   json?: unknown;
   /** Send HTTP Basic credentials. Defaults to `true`; the diagnostics endpoints pass `false`. */
   auth?: boolean;
+  /**
+   * Value for the optional `Idempotency-Key` request header (POST only). Omitted when
+   * `undefined`; an empty string raises {@link ConfigurationError}.
+   */
+  idempotencyKey?: string;
+}
+
+/**
+ * Per-call options for the POST operations that accept an `Idempotency-Key` header.
+ *
+ * A repeat of the same request with the same key and identical body bytes within 24 hours
+ * can replay the first response; reusing a key with a different body answers 409 (code
+ * 20040). Keys are scoped to the account, so use one per logical operation. The header does
+ * not change the SDK's retry policy.
+ */
+export interface IdempotencyOptions {
+  idempotencyKey?: string;
 }
 
 export interface BinaryRequestOptions {
   /** Path relative to the transport's base URL. */
   path: string;
+  /** Query-string params. `undefined`/`null` values are dropped. */
+  params?: object | null;
   /** `Accept` header. Defaults to `*\/*`. */
   accept?: string;
   /** Send HTTP Basic credentials to the API host. Defaults to `true`. */
@@ -266,6 +285,7 @@ export class Transport {
    */
   async fetchBytes(options: BinaryRequestOptions): Promise<BinaryResponse> {
     const url = this.#resolve(options.path);
+    if (options.params) appendParams(url.searchParams, options.params);
     const auth = options.auth ?? true;
     const headers = this.#headers(auth, options.accept ?? '*/*');
     return this.#execute('GET', url, { method: 'GET', headers }, async (response, signal, final) => {
@@ -302,6 +322,15 @@ export class Transport {
     const auth = options.auth ?? true;
     const sendingJson = options.json !== undefined;
     const headers = this.#headers(auth, 'application/json');
+    if (options.idempotencyKey !== undefined) {
+      if (options.method !== 'POST') {
+        throw new ConfigurationError('Idempotency-Key is only sent on POST requests');
+      }
+      if (typeof options.idempotencyKey !== 'string' || options.idempotencyKey === '') {
+        throw new ConfigurationError('Idempotency-Key must be a non-empty string');
+      }
+      headers['Idempotency-Key'] = options.idempotencyKey;
+    }
     let body: string | URLSearchParams | undefined;
     if (sendingJson) {
       if (options.form) throw new ConfigurationError('pass either `form` or `json`, not both');

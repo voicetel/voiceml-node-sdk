@@ -36,6 +36,7 @@ import type {
 import type { Transport } from '../transport.js';
 import { paginate } from '../pagination.js';
 import { BaseResource } from './base.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 /**
  * `client.sip.*` — the Twilio-compatible SIP Trunking surface.
@@ -116,9 +117,13 @@ export class SipDomainCredentialListMappingsResource<
     });
   }
 
-  async create(body: CreateSipCredentialListMappingRequest): Promise<Mapping> {
+  async create(
+    body: CreateSipCredentialListMappingRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Mapping> {
     return this.t.request<Mapping>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.root(),
       form: body,
     });
@@ -169,9 +174,13 @@ export class SipDomainIpAccessControlListMappingsResource<
     });
   }
 
-  async create(body: CreateSipIpAccessControlListMappingRequest): Promise<Mapping> {
+  async create(
+    body: CreateSipIpAccessControlListMappingRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Mapping> {
     return this.t.request<Mapping>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.root(),
       form: body,
     });
@@ -261,9 +270,10 @@ export class SipDomainsResource extends BaseResource {
     });
   }
 
-  async create(body: CreateSipDomainRequest): Promise<SipDomain> {
+  async create(body: CreateSipDomainRequest, options: IdempotencyOptions = {}): Promise<SipDomain> {
     return this.t.request<SipDomain>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('SIP', 'Domains'),
       form: body,
     });
@@ -276,9 +286,14 @@ export class SipDomainsResource extends BaseResource {
     });
   }
 
-  async update(domainSid: string, body: UpdateSipDomainRequest): Promise<SipDomain> {
+  async update(
+    domainSid: string,
+    body: UpdateSipDomainRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipDomain> {
     return this.t.request<SipDomain>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('SIP', 'Domains', domainSid),
       form: body,
     });
@@ -348,9 +363,13 @@ export class SipCredentialsResource extends BaseResource {
     });
   }
 
-  async create(body: CreateSipCredentialRequest): Promise<SipCredential> {
+  async create(
+    body: CreateSipCredentialRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipCredential> {
     return this.t.request<SipCredential>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.root(),
       form: body,
     });
@@ -363,9 +382,14 @@ export class SipCredentialsResource extends BaseResource {
     });
   }
 
-  async update(credentialSid: string, body: UpdateSipCredentialRequest): Promise<SipCredential> {
+  async update(
+    credentialSid: string,
+    body: UpdateSipCredentialRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipCredential> {
     return this.t.request<SipCredential>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.root(credentialSid),
       form: body,
     });
@@ -388,9 +412,13 @@ export class SipCredentialListsResource extends BaseResource {
     });
   }
 
-  async create(body: CreateSipCredentialListRequest): Promise<SipCredentialList> {
+  async create(
+    body: CreateSipCredentialListRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipCredentialList> {
     return this.t.request<SipCredentialList>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('SIP', 'CredentialLists'),
       form: body,
     });
@@ -406,9 +434,11 @@ export class SipCredentialListsResource extends BaseResource {
   async update(
     credentialListSid: string,
     body: UpdateSipCredentialListRequest,
+    options: IdempotencyOptions = {},
   ): Promise<SipCredentialList> {
     return this.t.request<SipCredentialList>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('SIP', 'CredentialLists', credentialListSid),
       form: body,
     });
@@ -451,9 +481,13 @@ export class SipIpAddressesResource extends BaseResource {
     });
   }
 
-  async create(body: CreateSipIpAddressRequest): Promise<SipIpAddress> {
+  async create(
+    body: CreateSipIpAddressRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipIpAddress> {
     return this.t.request<SipIpAddress>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.root(),
       form: body,
     });
@@ -466,9 +500,14 @@ export class SipIpAddressesResource extends BaseResource {
     });
   }
 
-  async update(ipAddressSid: string, body: UpdateSipIpAddressRequest): Promise<SipIpAddress> {
+  async update(
+    ipAddressSid: string,
+    body: UpdateSipIpAddressRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipIpAddress> {
     return this.t.request<SipIpAddress>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.root(ipAddressSid),
       form: body,
     });
@@ -491,9 +530,13 @@ export class SipIpAccessControlListsResource extends BaseResource {
     });
   }
 
-  async create(body: CreateSipIpAccessControlListRequest): Promise<SipIpAccessControlList> {
+  async create(
+    body: CreateSipIpAccessControlListRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipIpAccessControlList> {
     return this.t.request<SipIpAccessControlList>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('SIP', 'IpAccessControlLists'),
       form: body,
     });
@@ -509,9 +552,11 @@ export class SipIpAccessControlListsResource extends BaseResource {
   async update(
     aclSid: string,
     body: UpdateSipIpAccessControlListRequest,
+    options: IdempotencyOptions = {},
   ): Promise<SipIpAccessControlList> {
     return this.t.request<SipIpAccessControlList>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('SIP', 'IpAccessControlLists', aclSid),
       form: body,
     });

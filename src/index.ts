@@ -11,6 +11,7 @@ export type {
   BinaryRequestOptions,
   BinaryResponse,
   HttpVerb,
+  IdempotencyOptions,
   RequestOptions,
   TransportOptions,
 } from './transport.js';

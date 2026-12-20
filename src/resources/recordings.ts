@@ -1,5 +1,6 @@
 import { dateOnly } from '../encoding.js';
 import type {
+  GetRecordingAudioParams,
   GetRecordingParams,
   ListRecordingsParams,
   ListTranscriptionsParams,
@@ -45,9 +46,13 @@ export class RecordingsResource extends BaseResource {
    *
    * Uses the client's `fetch`, `timeoutMs` (covering the full body) and retry policy.
    */
-  async getAudio(recordingSid: string): Promise<RecordingAudio> {
+  async getAudio(
+    recordingSid: string,
+    params: GetRecordingAudioParams = {},
+  ): Promise<RecordingAudio> {
     const res = await this.t.fetchBytes({
       path: this.pathWithSuffix('.wav', 'Recordings', recordingSid),
+      params: { RequestedChannels: params.RequestedChannels },
       accept: 'audio/*, */*',
     });
     return {

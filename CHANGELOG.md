@@ -3,11 +3,47 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.9.7] - 2026-12-20
+## [0.9.8] - 2026-12-20
+
+0.9.7 was never published. Its changes are included here.
+
+### Added
+
+- **Idempotency keys** — the 54 POST operations that accept the optional `Idempotency-Key`
+  header (every `/2010-04-01` POST except the SIP Domain recording settings update) take a
+  trailing `{ idempotencyKey }` argument (`IdempotencyOptions`). An empty key raises
+  `ConfigurationError`. The Payments `IdempotencyKey` form field is unchanged.
+- **Conferences** — `conferences.update()` takes `UpdateConferenceRequest` with
+  `AnnounceUrl` / `AnnounceMethod`. `Status` is now optional, so you can announce without
+  ending the conference. `end()` still sends `Status=completed`, and `EndConferenceRequest`
+  remains as a deprecated alias.
+- **Participants** — `createParticipant` accepts `Beep`, `WaitUrl` / `WaitMethod`,
+  `MaxParticipants`, the participant recording fields (`Record`, `RecordingChannels`,
+  `RecordingTrack`, `RecordingStatusCallback*`, `Trim`), the conference recording fields
+  (`ConferenceRecord`, `ConferenceTrim`, `ConferenceRecordingStatusCallback*`), and answering
+  machine detection (`MachineDetection*`, `AmdStatusCallback*`). `updateParticipant` accepts
+  `HoldUrl` / `HoldMethod`, `AnnounceUrl` / `AnnounceMethod`, `BeepOnExit` and
+  `EndConferenceOnExit`.
+- **Incoming phone numbers** — `VoiceCallerIdLookup` on create and update. The typed creates
+  (`createLocal`, `createMobile`, `createTollFree`) take the same body as `create`, including
+  the SMS, fallback, application and status-callback fields.
+- **Accounts** — `UpdateAccountRequest.RetentionBackupEnabled` (VoiceML extension).
+- **Messaging Services** — `AdvancedOptOut` on create and update (VoiceML extension).
+- **Recordings** — `getAudio(sid, { RequestedChannels })` selects the dual-channel file (`2`)
+  or a mono downmix (`1`).
+- **Lists** — `Page` and `PageToken` on the Monitor Alerts, Voice v1, Pricing v1/v2 and
+  Conversations v1 lists. `monitorAlerts.iterate()` now follows continuation links.
+- **Models** — `NotificationFetch` (returned by `notifications.get` and
+  `calls.getNotification`, adding `request_variables`, `response_body` and
+  `response_headers`), `Application.public_application_connect_enabled`, and a typed
+  `SipRegistrationActiveCall`.
 
 ### Changed
 
-- The vendored OpenAPI fixture is refreshed to spec 0.9.7.
+- The vendored OpenAPI fixture is refreshed to canonical spec 0.9.8.
+- **Pricing** — `PricingPhoneNumberCountry.phone_number_prices` is nullable. The server answers an
+  `IsoCountry` without data with an all-null body.
+- **Queues** — `MaxSize` and `max_size` docs say the default is 1000 and the maximum 5000.
 - **Usage records** — response categories and list-filter `Category` values accept arbitrary
   strings, including `calleridlookups` and `sms-inbound-shortcode`. `UsageCategory` remains
   exported as the known-literal compatibility alias.
