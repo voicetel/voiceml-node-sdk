@@ -172,6 +172,7 @@ export interface ExportArchive {
   redirected: boolean;
 }
 
+/** Known usage-category literals. Public category fields remain open to new server values. */
 export type UsageCategory =
   | 'calls'
   | 'calls-inbound'
@@ -211,7 +212,7 @@ export interface UsageRecordList extends PageEnvelope {
 
 /** Query params shared by `/Usage/Records` and its eight window variants. */
 export interface ListUsageRecordsParams {
-  Category?: UsageCategory;
+  Category?: Open<UsageCategory>;
   /** Window start (inclusive), `YYYY-MM-DD`. A `Date` is sent as its UTC day. */
   StartDate?: string | Date;
   /** Window end (inclusive), `YYYY-MM-DD`. A `Date` is sent as its UTC day. */

@@ -3,6 +3,15 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.7] - 2026-12-20
+
+### Changed
+
+- The vendored OpenAPI fixture is refreshed to spec 0.9.7.
+- **Usage records** — response categories and list-filter `Category` values accept arbitrary
+  strings, including `calleridlookups` and `sms-inbound-shortcode`. `UsageCategory` remains
+  exported as the known-literal compatibility alias.
+
 ## [0.9.6] - 2026-12-19
 
 ### Added

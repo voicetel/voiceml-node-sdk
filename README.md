@@ -2,7 +2,7 @@
 
 The official TypeScript / Node client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — VoiceTel's Twilio-compatible voice, messaging and answering-machine-detection API, with end-to-end TypeScript types and dual ESM / CommonJS distribution.
 
-![Version](https://img.shields.io/badge/version-0.9.6-blue)
+![Version](https://img.shields.io/badge/version-0.9.7-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 ![Typed](https://img.shields.io/badge/typed-strict-blue)
@@ -66,8 +66,8 @@ const { Client } = require('@voicetel.com/voiceml');
 Every npm release also ships a self-contained browser bundle under `dist/browser/`, so you can load the SDK from a CDN without a bundler. jsDelivr and unpkg serve it straight from the npm tarball (pin the version in the URL):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.6/dist/browser/voiceml.global.min.js"></script>
-<!-- or: https://unpkg.com/@voicetel.com/voiceml@0.9.6/dist/browser/voiceml.global.min.js -->
+<script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.7/dist/browser/voiceml.global.min.js"></script>
+<!-- or: https://unpkg.com/@voicetel.com/voiceml@0.9.7/dist/browser/voiceml.global.min.js -->
 <script>
   const { Client } = window.VoiceML;
   const client = new Client({ accountSid: 'AC…', apiKey: '…' });
