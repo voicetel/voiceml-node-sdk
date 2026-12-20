@@ -98,6 +98,11 @@ export interface StartRecordingRequest {
   RecordingStatusCallbackMethod?: HttpMethod;
   /** Recording lifecycle events to report. Repeatable: rendered as multiple form params. */
   RecordingStatusCallbackEvent?: RecordingStatusCallbackEvent[];
+  /**
+   * `trim-silence` trims leading and trailing silence from the finished recording (the REST
+   * default is `do-not-trim`, unlike the `<Record>` verb); any other value trims nothing.
+   */
+  Trim?: string;
 }
 
 /** Body for `POST /Conferences/{ConferenceSid}/Recordings` (start recording a conference). */
