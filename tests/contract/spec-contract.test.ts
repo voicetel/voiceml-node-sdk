@@ -9,7 +9,7 @@
  *   - carry HTTP Basic auth exactly when the operation's `security` requires it,
  *   - send only query / form / JSON keys the operation declares, with required ones present,
  *     a declared content type, and repeated keys only for array-typed parameters.
- * Finally every operation in the spec must be reached (333/333), and every declared
+ * Finally every operation in the spec must be reached (346/346), and every declared
  * parameter must be sendable through the SDK.
  */
 
@@ -163,8 +163,8 @@ describe('spec contract', async () => {
   const calls = await walkClient(t);
 
   it('loads the vendored public spec', () => {
-    expect(loadSpec().info.version).toBe('0.9.4');
-    expect(ops).toHaveLength(333);
+    expect(loadSpec().info.version).toBe('0.9.6');
+    expect(ops).toHaveLength(346);
   });
 
   it('issues exactly one request per call (or a client-side ConfigurationError)', () => {
@@ -234,7 +234,7 @@ describe('spec contract', async () => {
     expect(problems).toEqual([]);
   });
 
-  it('reaches every spec operation (333/333)', () => {
+  it('reaches every spec operation (346/346)', () => {
     const covered = new Set<string>();
     for (const c of calls) {
       for (const r of c.requests) {
@@ -246,7 +246,7 @@ describe('spec contract', async () => {
       .map((o) => o.operationId)
       .filter((id) => !covered.has(id) && !UNCOVERABLE_OPS.includes(id));
     expect(missing).toEqual([]);
-    expect(covered.size).toBe(333);
+    expect(covered.size).toBe(346);
   });
 
   it('can send every parameter the spec declares', () => {

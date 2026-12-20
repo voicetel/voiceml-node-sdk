@@ -22,7 +22,13 @@ export interface Conference {
   uri: string | null;
   date_created?: string | null;
   date_updated?: string | null;
-  reason_conference_ended?: string;
+  reason_conference_ended?: Open<
+    | 'conference-ended-via-api'
+    | 'last-participant-kicked'
+    | 'last-participant-left'
+    | 'participant-with-end-conference-on-exit-kicked'
+    | 'participant-with-end-conference-on-exit-left'
+  > | null;
   call_sid_ending_conference?: string | null;
   subresource_uris?: Record<string, string> | null;
   /** VoiceML extension — count of current participants. */
@@ -68,6 +74,8 @@ export interface EndConferenceRequest {
 export interface UpdateParticipantRequest {
   Muted?: boolean;
   Hold?: boolean;
+  CallSidToCoach?: string;
+  Coaching?: boolean;
 }
 
 /** Body for `POST /Conferences/{sid}/Participants`. `From` and `To` are required. */
@@ -79,6 +87,10 @@ export interface CreateParticipantRequest {
   StartConferenceOnEnter?: boolean;
   EndConferenceOnExit?: boolean;
   Timeout?: number;
+  CallSidToCoach?: string;
+  ClientNotificationUrl?: string;
+  Coaching?: boolean;
+  TimeLimit?: number;
   StatusCallback?: string;
   StatusCallbackMethod?: HttpMethod;
   /** Lifecycle events to report. Repeatable: rendered as multiple form params. */

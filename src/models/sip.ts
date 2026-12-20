@@ -23,6 +23,8 @@ export interface SipDomain {
   secure?: boolean | null;
   byoc_trunk_sid?: string | null;
   emergency_caller_sid?: string | null;
+  transfer_caller_id?: Open<'from-transferee' | 'from-transferor'> | null;
+  transfer_mode?: Open<'disable-all' | 'enable-all' | 'sip-only'> | null;
   date_created: string | null;
   date_updated: string | null;
   uri: string | null;
@@ -127,6 +129,37 @@ export interface SipIpAccessControlListMappingList extends PageEnvelope {
   ip_access_control_list_mappings: SipDomainMapping[];
 }
 
+/** Domain mapping returned by the Auth/Calls and Auth/Registrations namespaces. */
+export interface SipAuthDomainMapping {
+  sid: string | null;
+  account_sid: string | null;
+  friendly_name?: string | null;
+  date_created: string | null;
+  date_updated: string | null;
+}
+
+export interface SipAuthDomainMappingList extends PageEnvelope {
+  contents: SipAuthDomainMapping[];
+}
+
+export type SipDomainRecordingMode =
+  | 'do-not-record'
+  | 'record-from-ringing'
+  | 'record-from-answer'
+  | 'record-from-ringing-dual'
+  | 'record-from-answer-dual';
+export type SipDomainRecordingTrim = 'trim-silence' | 'do-not-trim';
+
+export interface SipDomainRecording {
+  mode: Open<SipDomainRecordingMode>;
+  trim: Open<SipDomainRecordingTrim>;
+}
+
+export interface UpdateSipDomainRecordingRequest {
+  Mode?: SipDomainRecordingMode;
+  Trim?: SipDomainRecordingTrim;
+}
+
 // ---------------------------------------------------------------------------
 // Request bodies (form-encoded)
 // ---------------------------------------------------------------------------
@@ -146,6 +179,8 @@ export interface CreateSipDomainRequest {
   EmergencyCallingEnabled?: boolean;
   ByocTrunkSid?: string;
   EmergencyCallerSid?: string;
+  TransferCallerId?: 'from-transferee' | 'from-transferor';
+  TransferMode?: 'disable-all' | 'enable-all' | 'sip-only';
 }
 
 /** Body for `POST /SIP/Domains/{Sid}.json`. All fields optional. */
@@ -162,6 +197,8 @@ export interface UpdateSipDomainRequest {
   EmergencyCallingEnabled?: boolean;
   ByocTrunkSid?: string;
   EmergencyCallerSid?: string;
+  TransferCallerId?: 'from-transferee' | 'from-transferor';
+  TransferMode?: 'disable-all' | 'enable-all' | 'sip-only';
 }
 
 export interface CreateSipCredentialListRequest {

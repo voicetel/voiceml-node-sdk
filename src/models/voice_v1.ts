@@ -204,6 +204,62 @@ export interface UpdateVoiceV1DialingPermissionsSettingsRequest {
 }
 
 // ---------------------------------------------------------------------------
+// DialingPermissions Countries — /v1/DialingPermissions
+// ---------------------------------------------------------------------------
+
+export interface VoiceV1DialingPermissionsCountry {
+  continent: string | null;
+  country_codes: string[] | null;
+  high_risk_special_numbers_enabled: boolean | null;
+  high_risk_tollfraud_numbers_enabled: boolean | null;
+  iso_code: string | null;
+  links: Record<string, string> | null;
+  low_risk_numbers_enabled: boolean | null;
+  name: string | null;
+  url: string | null;
+}
+
+export interface VoiceV1DialingPermissionsCountryList {
+  content: VoiceV1DialingPermissionsCountry[];
+  meta: VoiceV1Meta;
+}
+
+export interface VoiceV1DialingPermissionsHrsPrefix {
+  prefix: string | null;
+}
+
+export interface VoiceV1DialingPermissionsHrsPrefixList {
+  content: VoiceV1DialingPermissionsHrsPrefix[];
+  meta: VoiceV1Meta;
+}
+
+export interface VoiceV1DialingPermissionsCountryBulkUpdate {
+  update_count: number;
+  update_request: string | null;
+}
+
+export interface CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest {
+  /** JSON array of country flags, encoded as a string on the wire. */
+  UpdateRequest: string;
+}
+
+export interface ListVoiceV1DialingPermissionsCountriesParams extends ListVoiceV1PageParams {
+  IsoCode?: string;
+  Continent?: string;
+  CountryCode?: string;
+  LowRiskNumbersEnabled?: string;
+  HighRiskSpecialNumbersEnabled?: string;
+  HighRiskTollfraudNumbersEnabled?: string;
+  Page?: number;
+  PageToken?: string;
+}
+
+export interface ListVoiceV1DialingPermissionsHrsPrefixesParams extends ListVoiceV1PageParams {
+  Page?: number;
+  PageToken?: string;
+}
+
+// ---------------------------------------------------------------------------
 // List-page query params (paginated GETs)
 // ---------------------------------------------------------------------------
 

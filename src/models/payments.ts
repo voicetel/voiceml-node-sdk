@@ -7,13 +7,14 @@ import type { JsonObject } from '../encoding.js';
  * `pay_enabled = true` AND a `stripe_secret_key` configured, or the call fails 403.
  */
 export interface CallPayment {
-  sid: string;
-  account_sid: string;
-  call_sid: string;
-  api_version: string;
-  date_created: string;
-  date_updated: string;
-  uri: string;
+  sid: string | null;
+  account_sid: string | null;
+  call_sid: string | null;
+  /** @deprecated Not part of the current API response; retained for compatibility. */
+  api_version?: string;
+  date_created: string | null;
+  date_updated: string | null;
+  uri: string | null;
 }
 
 /** Narrows the `BankAccountType` field on a Pay session. */
@@ -41,7 +42,11 @@ export type PaymentCapture =
   | 'security-code'
   | 'postal-code'
   | 'bank-routing-number'
-  | 'bank-account-number';
+  | 'bank-account-number'
+  | 'payment-card-number-matcher'
+  | 'expiration-date-matcher'
+  | 'security-code-matcher'
+  | 'postal-code-matcher';
 
 /** Narrows the `Status` field on Pay-session updates. */
 export type PaymentSessionStatus = 'complete' | 'cancel';
@@ -52,8 +57,8 @@ export type PaymentSessionStatus = 'complete' | 'cancel';
  * visibility but replay-dedup is NOT enforced today.
  */
 export interface CreatePaymentParams {
-  IdempotencyKey?: string;
-  StatusCallback?: string;
+  IdempotencyKey: string;
+  StatusCallback: string;
   BankAccountType?: PaymentBankAccountType;
   /** Decimal under 1,000,000 (Twilio's documented cap). String-typed on the wire. */
   ChargeAmount?: string;
@@ -82,8 +87,8 @@ export interface CreatePaymentParams {
  * (`Capture=...`) or terminate it (`Status=complete` / `Status=cancel`).
  */
 export interface UpdatePaymentParams {
-  IdempotencyKey?: string;
-  StatusCallback?: string;
+  IdempotencyKey: string;
+  StatusCallback: string;
   Capture?: PaymentCapture;
   Status?: PaymentSessionStatus;
 }

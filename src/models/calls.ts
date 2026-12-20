@@ -54,6 +54,7 @@ export interface Call {
   group_sid?: string | null;
   queue_time?: string | null;
   trunk_sid?: string | null;
+  stir_verstat?: string | null;
   date_created: string | null;
   date_updated: string | null;
   uri: string | null;
@@ -62,6 +63,35 @@ export interface Call {
 
 export interface CallList extends PageEnvelope {
   calls: Call[];
+}
+
+/** Subscription to user-defined messages sent from a Voice SDK client during a call. */
+export interface UserDefinedMessageSubscription {
+  sid: string | null;
+  account_sid: string | null;
+  call_sid: string | null;
+  date_created: string | null;
+  uri: string | null;
+}
+
+/** Response from creating a user-defined message. */
+export interface UserDefinedMessage {
+  account_sid?: string;
+  call_sid?: string;
+  date_created?: string;
+  sid?: string;
+}
+
+export interface SendUserDefinedMessageRequest {
+  /** URL-encoded stringified JSON object delivered to the SDK client. */
+  Content: string;
+  IdempotencyKey?: string;
+}
+
+export interface CreateUserDefinedMessageSubscriptionRequest {
+  Callback: string;
+  IdempotencyKey?: string;
+  Method?: HttpMethod;
 }
 
 /**
@@ -106,6 +136,8 @@ export interface CreateCallRequest {
   TimeLimit?: number;
   SendDigits?: string;
   CallerId?: string;
+  CallerDisplayName?: string;
+  ClientNotificationUrl?: string;
   CallReason?: string;
   SipAuthUsername?: string;
   SipAuthPassword?: string;

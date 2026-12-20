@@ -7,6 +7,7 @@ export * from './conferences.js';
 export * from './conversations_v1.js';
 export * from './diagnostics.js';
 export * from './incoming_phone_numbers.js';
+export * from './keys.js';
 export * from './messages.js';
 export * from './messaging_v1.js';
 export * from './monitor.js';

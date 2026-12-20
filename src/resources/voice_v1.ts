@@ -1,10 +1,13 @@
 import { encodePathSegment, route } from '../encoding.js';
 import type {
   CreateVoiceV1ByocTrunkRequest,
+  CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest,
   CreateVoiceV1ConnectionPolicyRequest,
   CreateVoiceV1ConnectionPolicyTargetRequest,
   CreateVoiceV1IpRecordRequest,
   CreateVoiceV1SourceIpMappingRequest,
+  ListVoiceV1DialingPermissionsCountriesParams,
+  ListVoiceV1DialingPermissionsHrsPrefixesParams,
   ListVoiceV1PageParams,
   UpdateVoiceV1ByocTrunkRequest,
   UpdateVoiceV1ConnectionPolicyRequest,
@@ -18,6 +21,10 @@ import type {
   VoiceV1ConnectionPolicyList,
   VoiceV1ConnectionPolicyTarget,
   VoiceV1ConnectionPolicyTargetList,
+  VoiceV1DialingPermissionsCountry,
+  VoiceV1DialingPermissionsCountryBulkUpdate,
+  VoiceV1DialingPermissionsCountryList,
+  VoiceV1DialingPermissionsHrsPrefixList,
   VoiceV1DialingPermissionsSettings,
   VoiceV1IpRecord,
   VoiceV1IpRecordList,
@@ -41,6 +48,7 @@ export class VoiceV1Resource {
    */
   readonly connectionPolicies: VoiceV1ConnectionPoliciesCallable;
   readonly settings: VoiceV1SettingsResource;
+  readonly dialingPermissions: VoiceV1DialingPermissionsResource;
   readonly sourceIpMappings: VoiceV1SourceIpMappingsResource;
   readonly ipRecords: VoiceV1IpRecordsResource;
 
@@ -48,6 +56,7 @@ export class VoiceV1Resource {
     this.byocTrunks = new VoiceV1ByocTrunksResource(transport);
     this.connectionPolicies = makeConnectionPoliciesCallable(transport);
     this.settings = new VoiceV1SettingsResource(transport);
+    this.dialingPermissions = new VoiceV1DialingPermissionsResource(transport);
     this.sourceIpMappings = new VoiceV1SourceIpMappingsResource(transport);
     this.ipRecords = new VoiceV1IpRecordsResource(transport);
   }
@@ -375,6 +384,66 @@ function makeConnectionPoliciesCallable(
   };
 
   return fn;
+}
+
+// ---------------------------------------------------------------------------
+// DialingPermissions Countries — /v1/DialingPermissions
+// ---------------------------------------------------------------------------
+
+export class VoiceV1DialingPermissionsResource {
+  readonly countries: VoiceV1DialingPermissionsCountriesResource;
+  readonly bulkCountryUpdates: VoiceV1DialingPermissionsBulkCountryUpdatesResource;
+
+  constructor(transport: Transport) {
+    this.countries = new VoiceV1DialingPermissionsCountriesResource(transport);
+    this.bulkCountryUpdates = new VoiceV1DialingPermissionsBulkCountryUpdatesResource(transport);
+  }
+}
+
+export class VoiceV1DialingPermissionsBulkCountryUpdatesResource {
+  constructor(private readonly t: Transport) {}
+
+  async create(
+    body: CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest,
+  ): Promise<VoiceV1DialingPermissionsCountryBulkUpdate> {
+    return this.t.request<VoiceV1DialingPermissionsCountryBulkUpdate>({
+      method: 'POST',
+      path: '/v1/DialingPermissions/BulkCountryUpdates',
+      form: body,
+    });
+  }
+}
+
+export class VoiceV1DialingPermissionsCountriesResource {
+  constructor(private readonly t: Transport) {}
+
+  async list(
+    params: ListVoiceV1DialingPermissionsCountriesParams = {},
+  ): Promise<VoiceV1DialingPermissionsCountryList> {
+    return this.t.request<VoiceV1DialingPermissionsCountryList>({
+      method: 'GET',
+      path: '/v1/DialingPermissions/Countries',
+      params,
+    });
+  }
+
+  async fetch(isoCode: string): Promise<VoiceV1DialingPermissionsCountry> {
+    return this.t.request<VoiceV1DialingPermissionsCountry>({
+      method: 'GET',
+      path: route`/v1/DialingPermissions/Countries/${isoCode}`,
+    });
+  }
+
+  async highRiskSpecialPrefixes(
+    isoCode: string,
+    params: ListVoiceV1DialingPermissionsHrsPrefixesParams = {},
+  ): Promise<VoiceV1DialingPermissionsHrsPrefixList> {
+    return this.t.request<VoiceV1DialingPermissionsHrsPrefixList>({
+      method: 'GET',
+      path: route`/v1/DialingPermissions/Countries/${isoCode}/HighRiskSpecialPrefixes`,
+      params,
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------

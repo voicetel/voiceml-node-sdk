@@ -13,7 +13,8 @@ export type MessageStatus =
   | 'accepted'
   | 'scheduled'
   | 'read'
-  | 'canceled';
+  | 'canceled'
+  | 'partially_delivered';
 
 export type MessageDirection =
   | 'outbound-api'
@@ -31,17 +32,17 @@ export type UpdateMessageStatus = 'canceled';
  * `messaging_service_sid`) come back as `null` on a row that has no value yet.
  */
 export interface Message {
-  sid: string;
-  account_sid: string;
-  api_version: string;
-  to: string;
-  from: string;
-  body: string;
+  sid: string | null;
+  account_sid: string | null;
+  api_version: string | null;
+  to: string | null;
+  from: string | null;
+  body: string | null;
   status: Open<MessageStatus>;
   /** Per-message segment count; string-typed on the wire to match Twilio. */
-  num_segments: string;
+  num_segments: string | null;
   /** Number of media attachments; string-typed on the wire to match Twilio. */
-  num_media: string;
+  num_media: string | null;
   direction: Open<MessageDirection>;
   price?: string | null;
   price_unit?: string | null;
@@ -49,11 +50,11 @@ export interface Message {
   error_code?: number | null;
   error_message?: string | null;
   messaging_service_sid?: string | null;
-  date_created: string;
-  date_updated: string;
+  date_created: string | null;
+  date_updated: string | null;
   date_sent?: string | null;
-  uri: string;
-  subresource_uris?: Record<string, string>;
+  uri: string | null;
+  subresource_uris?: Record<string, string> | null;
 }
 
 export interface MessageList extends PageEnvelope {
@@ -116,14 +117,14 @@ export interface ListMessagesParams {
 
 /** One MMS attachment (`ME…`). */
 export interface Media {
-  sid: string;
-  account_sid: string;
+  sid: string | null;
+  account_sid: string | null;
   /** The Message (`SM…`/`MM…`) this media belongs to. */
-  parent_sid: string;
+  parent_sid: string | null;
   content_type?: string | null;
-  date_created: string;
-  date_updated: string;
-  uri: string;
+  date_created: string | null;
+  date_updated: string | null;
+  uri: string | null;
 }
 
 export interface MediaList extends PageEnvelope {
@@ -149,12 +150,12 @@ export interface ListMediaParams {
  * surface.
  */
 export interface MessageFeedback {
-  account_sid: string;
-  message_sid: string;
+  account_sid: string | null;
+  message_sid: string | null;
   outcome: Open<'confirmed' | 'unconfirmed'>;
-  date_created: string;
-  date_updated: string;
-  uri: string;
+  date_created: string | null;
+  date_updated: string | null;
+  uri: string | null;
 }
 
 /**
