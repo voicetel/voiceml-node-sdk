@@ -30,6 +30,7 @@ interface ConformanceEntry {
   example_name: string;
   path: string;
   file: string;
+  headers?: Record<string, string>;
 }
 
 const FIXTURES_ENV = 'VOICEML_CONFORMANCE_FIXTURES';
@@ -242,6 +243,74 @@ function validateShape(body: unknown, shape: ResourceShape, where: string): void
   }
 }
 
+interface ExpectedErrorFixture {
+  status: number;
+  code: number;
+  message: string;
+  moreInfo: string;
+  headers: Record<string, string>;
+}
+
+// Every canonical error response has an explicit expectation. An unmapped
+// error fails closed instead of being filtered out or validated as a success.
+const ERROR_FIXTURES: Record<string, ExpectedErrorFixture> = {
+  'ListCall/validationAfterSid': {
+    status: 400,
+    code: 20001,
+    message: 'The CallSid you supplied for AfterSid is invalid: garbage',
+    moreInfo: 'https://www.twilio.com/docs/errors/20001',
+    headers: { 'Content-Type': 'application/json;charset=utf-8' },
+  },
+  'ListCall/authenticationMissing': {
+    status: 401,
+    code: 20003,
+    message: 'Authentication Error - No credentials provided',
+    moreInfo: 'https://www.twilio.com/docs/errors/20003',
+    headers: {
+      'Content-Type': 'application/json',
+      'WWW-Authenticate': 'Basic realm="Twilio API"',
+      'X-Twilio-Error-Code': '20003',
+    },
+  },
+  'CreateParticipant/conflictWhisperParticipantMissing': {
+    status: 409,
+    code: 16028,
+    message: 'Participant to be whispered is not present in the conference',
+    moreInfo: 'https://www.twilio.com/docs/errors/16028',
+    headers: { 'Content-Type': 'application/json;charset=utf-8' },
+  },
+  'voice.v1.ipRecords.create/authorizationClaimRefused': {
+    status: 403,
+    code: 20003,
+    message: 'Not authorized to claim the specified IP address or CIDR block',
+    moreInfo: 'https://www.twilio.com/docs/errors/20003',
+    headers: { 'Content-Type': 'application/json;charset=utf-8' },
+  },
+  'FetchRecording/notFound': {
+    status: 404,
+    code: 20404,
+    message:
+      'The requested resource /2010-04-01/Accounts/<account>/Recordings/<RE#1>.json was not found',
+    moreInfo: 'https://www.twilio.com/docs/errors/20404',
+    headers: { 'Content-Type': 'application/json;charset=utf-8' },
+  },
+};
+
+function validateErrorFixture(entry: ConformanceEntry, body: unknown): void {
+  const key = `${entry.operation_id}/${entry.example_name}`;
+  const expected = ERROR_FIXTURES[key];
+  if (!expected) throw new Error(`no error expectation mapped for ${key}`);
+
+  expect(Number(entry.status), `${key}: HTTP status`).toBe(expected.status);
+  expect(entry.headers ?? {}, `${key}: semantic headers`).toEqual(expected.headers);
+  expect(body, `${key}: error envelope`).toEqual({
+    code: expected.code,
+    message: expected.message,
+    more_info: expected.moreInfo,
+    status: expected.status,
+  });
+}
+
 const loaded = loadEntries();
 
 if (!loaded) {
@@ -250,28 +319,40 @@ if (!loaded) {
   });
 } else {
   const { root, entries } = loaded;
-  // Only operations with an SDK model are checked; nothing passes as a placeholder.
-  const modelled = entries.filter((e) => pickShape(e.operation_id) !== null);
+  const errorEntries = entries.filter((entry) => Number(entry.status) >= 400);
+  // Successful fixtures keep the existing model filter; errors never pass through it.
+  const modelled = entries.filter(
+    (entry) => Number(entry.status) < 400 && pickShape(entry.operation_id) !== null,
+  );
+  const parse = (entry: ConformanceEntry): unknown => {
+    const body = readFileSync(join(root, entry.file), 'utf-8');
+    try {
+      return JSON.parse(body) as unknown;
+    } catch (err) {
+      throw new Error(
+        `${entry.operation_id}/${entry.example_name}: JSON parse failed: ${(err as Error).message}`,
+        { cause: err },
+      );
+    }
+  };
 
   describe('Twilio response-shape conformance', () => {
     test('the corpus contains modelled operations', () => {
       expect(modelled.length).toBeGreaterThan(0);
     });
 
+    test('the error corpus has every explicit expectation', () => {
+      expect(errorEntries).toHaveLength(Object.keys(ERROR_FIXTURES).length);
+    });
+
+    test.each(errorEntries)('error/$resource/$operation_id/$example_name', (entry) => {
+      validateErrorFixture(entry, parse(entry));
+    });
+
     test.each(modelled)('$resource/$operation_id/$example_name', (entry) => {
       const picked = pickShape(entry.operation_id);
       if (!picked) throw new Error(`no SDK model for ${entry.operation_id}`);
-      const body = readFileSync(join(root, entry.file), 'utf-8');
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(body);
-      } catch (err) {
-        throw new Error(
-          `${entry.operation_id}/${entry.example_name}: JSON parse failed: ${(err as Error).message}`,
-          { cause: err },
-        );
-      }
-      validateShape(parsed, picked.shape, `${entry.operation_id}/${entry.example_name}`);
+      validateShape(parse(entry), picked.shape, `${entry.operation_id}/${entry.example_name}`);
     });
   });
 }
