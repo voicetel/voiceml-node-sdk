@@ -12,6 +12,7 @@ import {
   DiagnosticsResource,
   ExportsResource,
   IncomingPhoneNumbersResource,
+  KeysResource,
   MessagesResource,
   MessagingV1Resource,
   MonitorAlertsResource,
@@ -96,6 +97,7 @@ export class Client {
   readonly recordings: RecordingsResource;
   readonly transcriptions: TranscriptionsResource;
   readonly incomingPhoneNumbers: IncomingPhoneNumbersResource;
+  readonly keys: KeysResource;
   readonly outgoingCallerIds: OutgoingCallerIdsResource;
   readonly messages: MessagesResource;
   readonly messagingV1: MessagingV1Resource;
@@ -166,6 +168,7 @@ export class Client {
     this.recordings = new RecordingsResource(t);
     this.transcriptions = new TranscriptionsResource(t);
     this.incomingPhoneNumbers = new IncomingPhoneNumbersResource(t);
+    this.keys = new KeysResource(t);
     this.outgoingCallerIds = new OutgoingCallerIdsResource(t);
     this.messages = new MessagesResource(t);
     this.messagingV1 = new MessagingV1Resource(this.#messagingTransport);

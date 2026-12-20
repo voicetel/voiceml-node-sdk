@@ -299,9 +299,9 @@ describe('error mapping', () => {
     ]);
     const c = new Client({ accountSid: ACCOUNT_SID, apiKey: API_KEY, fetch });
 
-    await expect(c.calls.sendUserDefinedMessage(sid)).rejects.toBeInstanceOf(
-      NotImplementedAPIError,
-    );
+    await expect(
+      c.calls.sendUserDefinedMessage(sid, { Content: '{}' }),
+    ).rejects.toBeInstanceOf(NotImplementedAPIError);
   });
 
   it('ApiError is the catch-all base', async () => {
@@ -1525,7 +1525,7 @@ describe('v0.7.0 — messages.create', () => {
       Body: 'hello',
       From: '+14155550101',
     });
-    expect(msg.sid.startsWith('SM')).toBe(true);
+    expect(msg.sid?.startsWith('SM')).toBe(true);
     expect(msg.num_segments).toBe('1');
     expect(msg.num_media).toBe('0');
     expect(msg.error_code).toBeNull();
@@ -1649,6 +1649,7 @@ describe('v0.7.0 — calls.startPayment', () => {
 
     const pay = await c.calls.startPayment(callSid, {
       IdempotencyKey: 'idemp-1',
+      StatusCallback: 'https://example.com/payment-status',
       ChargeAmount: '12.34',
       Currency: 'USD',
       PaymentMethod: 'credit-card',
@@ -1662,7 +1663,7 @@ describe('v0.7.0 — calls.startPayment', () => {
       ValidCardTypes: 'visa mastercard',
       Confirmation: true,
     });
-    expect(pay.sid.startsWith('PY')).toBe(true);
+    expect(pay.sid?.startsWith('PY')).toBe(true);
     expect(pay.call_sid).toBe(callSid);
 
     expect(calls).toHaveLength(1);
@@ -1673,6 +1674,7 @@ describe('v0.7.0 — calls.startPayment', () => {
 
     const params = calls[0]!.init.body as URLSearchParams;
     expect(params.get('IdempotencyKey')).toBe('idemp-1');
+    expect(params.get('StatusCallback')).toBe('https://example.com/payment-status');
     expect(params.get('ChargeAmount')).toBe('12.34');
     expect(params.get('Currency')).toBe('USD');
     expect(params.get('PaymentMethod')).toBe('credit-card');
@@ -1699,8 +1701,16 @@ describe('v0.7.0 — calls.updatePayment', () => {
     ]);
     const c = new Client({ accountSid: ACCOUNT_SID, apiKey: API_KEY, fetch });
 
-    await c.calls.updatePayment(callSid, paySid, { Status: 'complete' });
-    await c.calls.updatePayment(callSid, paySid, { Capture: 'security-code' });
+    await c.calls.updatePayment(callSid, paySid, {
+      IdempotencyKey: 'idemp-complete',
+      StatusCallback: 'https://example.com/payment-status',
+      Status: 'complete',
+    });
+    await c.calls.updatePayment(callSid, paySid, {
+      IdempotencyKey: 'idemp-capture',
+      StatusCallback: 'https://example.com/payment-status',
+      Capture: 'security-code',
+    });
 
     expect(calls).toHaveLength(2);
 
@@ -1793,7 +1803,7 @@ describe('v0.9.5 — applications SMS fields', () => {
   });
 });
 
-describe('v0.9.5 — calls.startTranscription', () => {
+describe('v0.9.5 — calls.createTranscription', () => {
   it('sends StatusCallbackUrl (not StatusCallback) plus engine controls', async () => {
     const callSid = 'CA' + 'f'.repeat(32);
     const { fetch, calls } = fakeFetch([
@@ -1810,7 +1820,7 @@ describe('v0.9.5 — calls.startTranscription', () => {
     ]);
     const c = new Client({ accountSid: ACCOUNT_SID, apiKey: API_KEY, fetch });
 
-    await c.calls.startTranscription(callSid, {
+    await c.calls.createTranscription(callSid, {
       LanguageCode: 'en-US',
       SpeechModel: 'nova-3',
       EnableAutomaticPunctuation: true,

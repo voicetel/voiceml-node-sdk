@@ -22,7 +22,7 @@ export interface CallTranscription {
   date_created?: string;
 }
 
-export interface StartTranscriptionRequest {
+export interface CreateTranscriptionRequest {
   Name?: string;
   Track?: TrackSelector;
   LanguageCode?: string;
@@ -44,29 +44,34 @@ export interface StartTranscriptionRequest {
   StatusCallbackEvents?: string;
 }
 
-export interface StopTranscriptionRequest {
+export interface UpdateTranscriptionRequest {
   Status: 'stopped';
 }
+
+/** @deprecated Use {@link CreateTranscriptionRequest}. */
+export type StartTranscriptionRequest = CreateTranscriptionRequest;
+/** @deprecated Use {@link UpdateTranscriptionRequest}. */
+export type StopTranscriptionRequest = UpdateTranscriptionRequest;
 
 /**
  * A recording transcription (`TR…`), created by `<Record transcribe="true">`. Read and
  * delete only; `transcription_text` is `null` until `status` reaches `completed`.
  */
 export interface Transcription {
-  sid: string;
-  account_sid: string;
+  sid: string | null;
+  account_sid: string | null;
   status: Open<'in-progress' | 'completed' | 'failed'>;
-  recording_sid: string;
+  recording_sid: string | null;
   /** Recording duration in whole seconds (string-typed on the wire). */
-  duration?: string;
+  duration?: string | null;
   transcription_text?: string | null;
-  type: Open<'fast'>;
-  price?: string;
-  price_unit?: string;
-  api_version: string;
-  uri: string;
-  date_created?: string;
-  date_updated?: string;
+  type: Open<'fast'> | null;
+  price?: string | null;
+  price_unit?: string | null;
+  api_version: string | null;
+  uri: string | null;
+  date_created?: string | null;
+  date_updated?: string | null;
 }
 
 /** `GET /Transcriptions.json` and `GET /Recordings/{sid}/Transcriptions.json`. */

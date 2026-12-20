@@ -2,21 +2,21 @@ import type { PageEnvelope } from './common.js';
 
 /** An error or warning logged while handling a call. */
 export interface Notification {
-  sid: string;
-  account_sid: string;
-  call_sid: string;
+  sid: string | null;
+  account_sid: string | null;
+  call_sid: string | null;
   api_version: string | null;
-  error_code: string;
+  error_code: string | null;
   /** `0` = error, `1` = warning. */
-  log: string;
-  message_date: string;
+  log: string | null;
+  message_date: string | null;
   message_text?: string | null;
-  more_info: string;
+  more_info: string | null;
   request_method?: string | null;
   request_url?: string | null;
-  uri: string;
-  date_created: string;
-  date_updated: string;
+  uri: string | null;
+  date_created: string | null;
+  date_updated: string | null;
 }
 
 /** `GET /Notifications.json` and `GET /Calls/{sid}/Notifications.json`. */
@@ -46,8 +46,8 @@ export interface CallEventResponse {
 
 /** One REST request/response recorded against a call (create and each update). */
 export interface CallEvent {
-  request: CallEventRequest;
-  response: CallEventResponse;
+  request: CallEventRequest | null;
+  response: CallEventResponse | null;
 }
 
 /** `GET /Calls/{sid}/Events.json`. */

@@ -22,6 +22,7 @@ const INLINE_RESPONSES: Record<string, string> = {
   'callNotifications.list': 'NotificationList',
   'notifications.list': 'NotificationList',
   'callEvents.list': 'CallEventList',
+  'userDefinedMessages.create': 'UserDefinedMessage',
   'health.check': 'HealthStatus',
 };
 
@@ -34,13 +35,32 @@ const RENAMED: Record<string, string> = { Error: 'ErrorBody' };
  */
 const NOT_MODELS = new Set(['ServicesSharedResponse', 'ServicesSharedListResponse']);
 
+function flattenSchema(spec: ReturnType<typeof loadSpec>, schema: SchemaObject): SchemaObject {
+  const base = deref(spec, schema) ?? schema;
+  const inheritedProperties: Record<string, SchemaObject> = {};
+  const inheritedRequired = new Set<string>();
+  for (const part of base.allOf ?? []) {
+    const flattened = flattenSchema(spec, part);
+    Object.assign(inheritedProperties, flattened.properties ?? {});
+    for (const name of flattened.required ?? []) inheritedRequired.add(name);
+  }
+  const rest = { ...base };
+  delete rest.allOf;
+  return {
+    ...rest,
+    properties: { ...inheritedProperties, ...(base.properties ?? {}) },
+    required: [...new Set([...inheritedRequired, ...(base.required ?? [])])],
+  };
+}
+
 function collectResponseSchemas(): Map<string, SchemaObject> {
   const spec = loadSpec();
   const out = new Map<string, SchemaObject>();
   const visit = (name: string, schema: SchemaObject | undefined): void => {
     if (!schema || out.has(name) || NOT_MODELS.has(name)) return;
-    out.set(name, schema);
-    for (const prop of Object.values(schema.properties ?? {})) {
+    const flattened = flattenSchema(spec, schema);
+    out.set(name, flattened);
+    for (const prop of Object.values(flattened.properties ?? {})) {
       for (const ref of [prop.$ref, prop.items?.$ref]) {
         if (ref) {
           const refName = ref.split('/').pop() as string;

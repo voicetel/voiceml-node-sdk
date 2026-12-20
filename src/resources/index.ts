@@ -68,6 +68,7 @@ export type {
 } from './conversations_v1.js';
 export { DiagnosticsResource } from './diagnostics.js';
 export { IncomingPhoneNumbersResource } from './incoming_phone_numbers.js';
+export { KeysResource } from './keys.js';
 export { MessagesResource } from './messages.js';
 export {
   MessagingV1Resource,
@@ -119,5 +120,8 @@ export {
   VoiceV1ConnectionPolicyScoped,
   VoiceV1ConnectionPolicyTargetsResource,
   VoiceV1SettingsResource,
+  VoiceV1DialingPermissionsResource,
+  VoiceV1DialingPermissionsBulkCountryUpdatesResource,
+  VoiceV1DialingPermissionsCountriesResource,
 } from './voice_v1.js';
 export type { VoiceV1ConnectionPoliciesCallable } from './voice_v1.js';

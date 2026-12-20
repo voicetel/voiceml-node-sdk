@@ -8,6 +8,8 @@ import type {
   CreateSipIpAddressRequest,
   ListSipFilteredPageParams,
   ListSipPageParams,
+  SipAuthDomainMapping,
+  SipAuthDomainMappingList,
   SipCredential,
   SipCredentialList,
   SipCredentialListList,
@@ -16,6 +18,8 @@ import type {
   SipDomain,
   SipDomainList,
   SipDomainMapping,
+  SipDomainRecording,
+  UpdateSipDomainRecordingRequest,
   SipIpAccessControlList,
   SipIpAccessControlListList,
   SipIpAccessControlListMappingList,
@@ -83,7 +87,10 @@ export class SipRegistrationsResource extends BaseResource {
 // ---------------------------------------------------------------------------
 
 /** Mappings under `/SIP/Domains/{Sid}/[Auth/{Calls,Registrations}/]CredentialListMappings`. */
-export class SipDomainCredentialListMappingsResource extends BaseResource {
+export class SipDomainCredentialListMappingsResource<
+  Mapping extends SipDomainMapping | SipAuthDomainMapping = SipDomainMapping,
+  List extends SipCredentialListMappingList | SipAuthDomainMappingList = SipCredentialListMappingList,
+> extends BaseResource {
   private readonly domainSid: string;
   private readonly authSegment?: 'Calls' | 'Registrations';
 
@@ -101,24 +108,24 @@ export class SipDomainCredentialListMappingsResource extends BaseResource {
           'CredentialListMappings', ...(tail ? [tail] : []));
   }
 
-  async list(params: ListSipPageParams = {}): Promise<SipCredentialListMappingList> {
-    return this.t.request<SipCredentialListMappingList>({
+  async list(params: ListSipPageParams = {}): Promise<List> {
+    return this.t.request<List>({
       method: 'GET',
       path: this.root(),
       params,
     });
   }
 
-  async create(body: CreateSipCredentialListMappingRequest): Promise<SipDomainMapping> {
-    return this.t.request<SipDomainMapping>({
+  async create(body: CreateSipCredentialListMappingRequest): Promise<Mapping> {
+    return this.t.request<Mapping>({
       method: 'POST',
       path: this.root(),
       form: body,
     });
   }
 
-  async fetch(mappingSid: string): Promise<SipDomainMapping> {
-    return this.t.request<SipDomainMapping>({
+  async fetch(mappingSid: string): Promise<Mapping> {
+    return this.t.request<Mapping>({
       method: 'GET',
       path: this.root(mappingSid),
     });
@@ -133,7 +140,10 @@ export class SipDomainCredentialListMappingsResource extends BaseResource {
 }
 
 /** Mappings under `/SIP/Domains/{Sid}/[Auth/Calls/]IpAccessControlListMappings`. */
-export class SipDomainIpAccessControlListMappingsResource extends BaseResource {
+export class SipDomainIpAccessControlListMappingsResource<
+  Mapping extends SipDomainMapping | SipAuthDomainMapping = SipDomainMapping,
+  List extends SipIpAccessControlListMappingList | SipAuthDomainMappingList = SipIpAccessControlListMappingList,
+> extends BaseResource {
   private readonly domainSid: string;
   private readonly authSegment?: 'Calls';
 
@@ -151,24 +161,24 @@ export class SipDomainIpAccessControlListMappingsResource extends BaseResource {
           'IpAccessControlListMappings', ...(tail ? [tail] : []));
   }
 
-  async list(params: ListSipPageParams = {}): Promise<SipIpAccessControlListMappingList> {
-    return this.t.request<SipIpAccessControlListMappingList>({
+  async list(params: ListSipPageParams = {}): Promise<List> {
+    return this.t.request<List>({
       method: 'GET',
       path: this.root(),
       params,
     });
   }
 
-  async create(body: CreateSipIpAccessControlListMappingRequest): Promise<SipDomainMapping> {
-    return this.t.request<SipDomainMapping>({
+  async create(body: CreateSipIpAccessControlListMappingRequest): Promise<Mapping> {
+    return this.t.request<Mapping>({
       method: 'POST',
       path: this.root(),
       form: body,
     });
   }
 
-  async fetch(mappingSid: string): Promise<SipDomainMapping> {
-    return this.t.request<SipDomainMapping>({
+  async fetch(mappingSid: string): Promise<Mapping> {
+    return this.t.request<Mapping>({
       method: 'GET',
       path: this.root(mappingSid),
     });
@@ -189,24 +199,35 @@ export class SipDomainIpAccessControlListMappingsResource extends BaseResource {
 export class SipDomainAuthCallsResource {
   constructor(private readonly transport: Transport) {}
 
-  credentialListMappings(domainSid: string): SipDomainCredentialListMappingsResource {
-    return new SipDomainCredentialListMappingsResource(this.transport, domainSid, 'Calls');
+  credentialListMappings(
+    domainSid: string,
+  ): SipDomainCredentialListMappingsResource<SipAuthDomainMapping, SipAuthDomainMappingList> {
+    return new SipDomainCredentialListMappingsResource<
+      SipAuthDomainMapping,
+      SipAuthDomainMappingList
+    >(this.transport, domainSid, 'Calls');
   }
 
-  ipAccessControlListMappings(domainSid: string): SipDomainIpAccessControlListMappingsResource {
-    return new SipDomainIpAccessControlListMappingsResource(this.transport, domainSid, 'Calls');
+  ipAccessControlListMappings(
+    domainSid: string,
+  ): SipDomainIpAccessControlListMappingsResource<SipAuthDomainMapping, SipAuthDomainMappingList> {
+    return new SipDomainIpAccessControlListMappingsResource<
+      SipAuthDomainMapping,
+      SipAuthDomainMappingList
+    >(this.transport, domainSid, 'Calls');
   }
 }
 
 export class SipDomainAuthRegistrationsResource {
   constructor(private readonly transport: Transport) {}
 
-  credentialListMappings(domainSid: string): SipDomainCredentialListMappingsResource {
-    return new SipDomainCredentialListMappingsResource(
-      this.transport,
-      domainSid,
-      'Registrations',
-    );
+  credentialListMappings(
+    domainSid: string,
+  ): SipDomainCredentialListMappingsResource<SipAuthDomainMapping, SipAuthDomainMappingList> {
+    return new SipDomainCredentialListMappingsResource<
+      SipAuthDomainMapping,
+      SipAuthDomainMappingList
+    >(this.transport, domainSid, 'Registrations');
   }
 }
 
@@ -259,6 +280,24 @@ export class SipDomainsResource extends BaseResource {
     return this.t.request<SipDomain>({
       method: 'POST',
       path: this.path('SIP', 'Domains', domainSid),
+      form: body,
+    });
+  }
+
+  async fetchRecording(domainSid: string): Promise<SipDomainRecording> {
+    return this.t.request<SipDomainRecording>({
+      method: 'GET',
+      path: this.path('SIP', 'Domains', domainSid, 'Recording'),
+    });
+  }
+
+  async updateRecording(
+    domainSid: string,
+    body: UpdateSipDomainRecordingRequest = {},
+  ): Promise<SipDomainRecording> {
+    return this.t.request<SipDomainRecording>({
+      method: 'POST',
+      path: this.path('SIP', 'Domains', domainSid, 'Recording'),
       form: body,
     });
   }

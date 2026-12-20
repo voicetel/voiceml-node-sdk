@@ -7,6 +7,12 @@ import type {
   CallTranscription,
   CreateCallRequest,
   CreatePaymentParams,
+  CreateTranscriptionRequest,
+  UpdateTranscriptionRequest,
+  CreateUserDefinedMessageSubscriptionRequest,
+  SendUserDefinedMessageRequest,
+  UserDefinedMessage,
+  UserDefinedMessageSubscription,
   ListCallNotificationsParams,
   ListCallRecordingsParams,
   ListCallsParams,
@@ -155,8 +161,24 @@ export class CallsResource extends BaseResource {
     });
   }
 
-  // --- Real-time transcriptions (start / stop) ---
+  // --- Real-time transcriptions (create / update) ---
 
+  async createTranscription(
+    callSid: string,
+    body: CreateTranscriptionRequest = {},
+  ): Promise<CallTranscription> {
+    return this.startTranscription(callSid, body);
+  }
+
+  async updateTranscription(
+    callSid: string,
+    transcriptionSid: string,
+    body: UpdateTranscriptionRequest = { Status: 'stopped' },
+  ): Promise<CallTranscription> {
+    return this.stopTranscription(callSid, transcriptionSid, body);
+  }
+
+  /** @deprecated Use {@link createTranscription}. */
   async startTranscription(
     callSid: string,
     body: StartTranscriptionRequest = {},
@@ -187,7 +209,7 @@ export class CallsResource extends BaseResource {
    * `CallPayment`. Returns 403 when the tenant is not `pay_enabled` or has no
    * `stripe_secret_key` configured.
    */
-  async startPayment(callSid: string, params: CreatePaymentParams = {}): Promise<CallPayment> {
+  async startPayment(callSid: string, params: CreatePaymentParams): Promise<CallPayment> {
     return this.t.request<CallPayment>({
       method: 'POST',
       path: this.path('Calls', callSid, 'Payments'),
@@ -240,15 +262,36 @@ export class CallsResource extends BaseResource {
     });
   }
 
-  /**
-   * `POST /Calls/{sid}/UserDefinedMessages` — the server answers 501
-   * (`NotImplementedAPIError`). Mounted so callers get a typed error rather than a missing
-   * method. The spec defines no body fields for this operation.
-   */
-  async sendUserDefinedMessage(callSid: string): Promise<void> {
-    await this.t.request<void>({
+  /** Deliver a user-defined message to the Voice SDK client on a live call. */
+  async sendUserDefinedMessage(
+    callSid: string,
+    body: SendUserDefinedMessageRequest,
+  ): Promise<UserDefinedMessage> {
+    return this.t.request<UserDefinedMessage>({
       method: 'POST',
       path: this.path('Calls', callSid, 'UserDefinedMessages'),
+      form: body,
+    });
+  }
+
+  async createUserDefinedMessageSubscription(
+    callSid: string,
+    body: CreateUserDefinedMessageSubscriptionRequest,
+  ): Promise<UserDefinedMessageSubscription> {
+    return this.t.request<UserDefinedMessageSubscription>({
+      method: 'POST',
+      path: this.path('Calls', callSid, 'UserDefinedMessageSubscriptions'),
+      form: body,
+    });
+  }
+
+  async deleteUserDefinedMessageSubscription(
+    callSid: string,
+    subscriptionSid: string,
+  ): Promise<void> {
+    await this.t.request<void>({
+      method: 'DELETE',
+      path: this.path('Calls', callSid, 'UserDefinedMessageSubscriptions', subscriptionSid),
     });
   }
 

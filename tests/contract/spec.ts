@@ -15,6 +15,7 @@ export interface SchemaObject {
   items?: SchemaObject;
   properties?: Record<string, SchemaObject>;
   required?: string[];
+  allOf?: SchemaObject[];
   $ref?: string;
   description?: string;
 }
