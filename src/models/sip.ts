@@ -291,7 +291,16 @@ export interface SipRegistration {
   user_agent?: string | null;
   last_registered?: string | null;
   contacts: SipRegistrationContact[];
-  active_call?: Record<string, unknown> | null;
+  active_call?: SipRegistrationActiveCall | null;
+}
+
+/** The call a registered device is on, when it is on one. */
+export interface SipRegistrationActiveCall {
+  call_sid: string;
+  direction?: string | null;
+  remote?: string | null;
+  /** RFC 2822 timestamp. */
+  since?: string | null;
 }
 
 export interface SipRegistrationList extends PageEnvelope {

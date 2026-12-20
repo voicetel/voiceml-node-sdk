@@ -3,7 +3,7 @@ import type {
   Conference,
   ConferenceList,
   CreateParticipantRequest,
-  EndConferenceRequest,
+  UpdateConferenceRequest,
   ListCallRecordingsParams,
   ListConferencesParams,
   ListParticipantsParams,
@@ -18,6 +18,7 @@ import type {
 import { paginate } from '../pagination.js';
 import { BaseResource } from './base.js';
 import { listCallRecordingsToQuery } from './calls.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 export class ConferencesResource extends BaseResource {
   async list(params: ListConferencesParams = {}): Promise<ConferenceList> {
@@ -40,12 +41,32 @@ export class ConferencesResource extends BaseResource {
     });
   }
 
+  /** End the conference (`Status=completed`). Pass a body to also send `AnnounceUrl`. */
   async end(
     conferenceSid: string,
-    body: EndConferenceRequest = { Status: 'completed' },
+    body: UpdateConferenceRequest = { Status: 'completed' },
+    options: IdempotencyOptions = {},
   ): Promise<Conference> {
     return this.t.request<Conference>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
+      path: this.path('Conferences', conferenceSid),
+      form: body,
+    });
+  }
+
+  /**
+   * Update the conference: announce to every participant (`AnnounceUrl`) and/or end it
+   * (`Status=completed`). Every field is optional.
+   */
+  async update(
+    conferenceSid: string,
+    body: UpdateConferenceRequest = {},
+    options: IdempotencyOptions = {},
+  ): Promise<Conference> {
+    return this.t.request<Conference>({
+      method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Conferences', conferenceSid),
       form: body,
     });
@@ -75,9 +96,11 @@ export class ConferencesResource extends BaseResource {
     conferenceSid: string,
     callSid: string,
     body: UpdateParticipantRequest,
+    options: IdempotencyOptions = {},
   ): Promise<Participant> {
     return this.t.request<Participant>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Conferences', conferenceSid, 'Participants', callSid),
       form: body,
     });
@@ -93,9 +116,11 @@ export class ConferencesResource extends BaseResource {
   async createParticipant(
     conferenceSid: string,
     body: CreateParticipantRequest,
+    options: IdempotencyOptions = {},
   ): Promise<Participant> {
     return this.t.request<Participant>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Conferences', conferenceSid, 'Participants'),
       form: body,
     });
@@ -118,9 +143,11 @@ export class ConferencesResource extends BaseResource {
   async startRecording(
     conferenceSid: string,
     body: StartConferenceRecordingRequest = {},
+    options: IdempotencyOptions = {},
   ): Promise<Recording> {
     return this.t.request<Recording>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Conferences', conferenceSid, 'Recordings'),
       form: body,
     });
@@ -137,9 +164,11 @@ export class ConferencesResource extends BaseResource {
     conferenceSid: string,
     recordingSid: string,
     body: UpdateConferenceRecordingRequest,
+    options: IdempotencyOptions = {},
   ): Promise<Recording> {
     return this.t.request<Recording>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Conferences', conferenceSid, 'Recordings', recordingSid),
       form: body,
     });

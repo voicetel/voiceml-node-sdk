@@ -9,6 +9,7 @@ import type {
 } from '../models/index.js';
 import { paginate } from '../pagination.js';
 import { BaseResource } from './base.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 /**
  * `IncomingPhoneNumbers` — tenant-self-serve DID management.
@@ -33,9 +34,13 @@ export class IncomingPhoneNumbersResource extends BaseResource {
     yield* paginate(this.t, await this.list(params));
   }
 
-  async create(body: CreateIncomingPhoneNumberRequest): Promise<IncomingPhoneNumber> {
+  async create(
+    body: CreateIncomingPhoneNumberRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<IncomingPhoneNumber> {
     return this.t.request<IncomingPhoneNumber>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('IncomingPhoneNumbers'),
       form: body,
     });
@@ -49,9 +54,14 @@ export class IncomingPhoneNumbersResource extends BaseResource {
     });
   }
 
-  async update(sid: string, body: UpdateIncomingPhoneNumberRequest): Promise<IncomingPhoneNumber> {
+  async update(
+    sid: string,
+    body: UpdateIncomingPhoneNumberRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<IncomingPhoneNumber> {
     return this.t.request<IncomingPhoneNumber>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('IncomingPhoneNumbers', sid),
       form: body,
     });
@@ -74,9 +84,13 @@ export class IncomingPhoneNumbersResource extends BaseResource {
     });
   }
 
-  async createLocal(body: CreateTypedIncomingPhoneNumberRequest): Promise<IncomingPhoneNumber> {
+  async createLocal(
+    body: CreateTypedIncomingPhoneNumberRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<IncomingPhoneNumber> {
     return this.t.request<IncomingPhoneNumber>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('IncomingPhoneNumbers', 'Local'),
       form: body,
     });
@@ -92,9 +106,13 @@ export class IncomingPhoneNumbersResource extends BaseResource {
     });
   }
 
-  async createMobile(body: CreateTypedIncomingPhoneNumberRequest): Promise<IncomingPhoneNumber> {
+  async createMobile(
+    body: CreateTypedIncomingPhoneNumberRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<IncomingPhoneNumber> {
     return this.t.request<IncomingPhoneNumber>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('IncomingPhoneNumbers', 'Mobile'),
       form: body,
     });
@@ -112,9 +130,11 @@ export class IncomingPhoneNumbersResource extends BaseResource {
 
   async createTollFree(
     body: CreateTypedIncomingPhoneNumberRequest,
+    options: IdempotencyOptions = {},
   ): Promise<IncomingPhoneNumber> {
     return this.t.request<IncomingPhoneNumber>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('IncomingPhoneNumbers', 'TollFree'),
       form: body,
     });

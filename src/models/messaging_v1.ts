@@ -70,6 +70,11 @@ export interface CreateMessagingServiceRequest {
   ValidityPeriod?: number;
   Usecase?: string;
   UseInboundWebhookOnNumber?: boolean;
+  /**
+   * VoiceML extension: when on, the inbound webhook carries `OptOutType=START|STOP|HELP` for
+   * keyword matches.
+   */
+  AdvancedOptOut?: boolean;
 }
 
 /** Body for `POST /v1/Services/{sid}` (messaging host). All fields optional. */

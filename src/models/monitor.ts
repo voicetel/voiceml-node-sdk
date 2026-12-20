@@ -64,6 +64,10 @@ export interface ListMonitorAlertsParams {
   StartDate?: string | Date;
   /** Only alerts generated on or before this day, inclusive. */
   EndDate?: string | Date;
-  /** Page size (default 50, capped at 1000 — the alerts page has no continuation). */
+  /** Page size (default 50, capped at 1000). */
   PageSize?: number;
+  /** Zero-based page number, echoed with the continuation `PageToken`. */
+  Page?: number;
+  /** Opaque continuation cursor from the previous page's `next_page_url`. */
+  PageToken?: string;
 }

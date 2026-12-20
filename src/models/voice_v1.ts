@@ -250,14 +250,9 @@ export interface ListVoiceV1DialingPermissionsCountriesParams extends ListVoiceV
   LowRiskNumbersEnabled?: string;
   HighRiskSpecialNumbersEnabled?: string;
   HighRiskTollfraudNumbersEnabled?: string;
-  Page?: number;
-  PageToken?: string;
 }
 
-export interface ListVoiceV1DialingPermissionsHrsPrefixesParams extends ListVoiceV1PageParams {
-  Page?: number;
-  PageToken?: string;
-}
+export type ListVoiceV1DialingPermissionsHrsPrefixesParams = ListVoiceV1PageParams;
 
 // ---------------------------------------------------------------------------
 // List-page query params (paginated GETs)
@@ -266,4 +261,8 @@ export interface ListVoiceV1DialingPermissionsHrsPrefixesParams extends ListVoic
 /** Query params common to every Voice v1 list endpoint. */
 export interface ListVoiceV1PageParams {
   PageSize?: number;
+  /** Zero-based page number, echoed with the continuation `PageToken`. */
+  Page?: number;
+  /** Opaque continuation cursor from the previous page's `next_page_url`. */
+  PageToken?: string;
 }

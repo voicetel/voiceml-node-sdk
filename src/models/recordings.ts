@@ -125,6 +125,16 @@ export interface UpdateConferenceRecordingRequest {
 /** @deprecated Use {@link UpdateCallRecordingRequest} or {@link UpdateConferenceRecordingRequest}. */
 export type UpdateRecordingRequest = UpdateConferenceRecordingRequest;
 
+/** Query params for `GET /Recordings/{sid}.wav`. */
+export interface GetRecordingAudioParams {
+  /**
+   * Channel presentation to serve: `2` the dual-channel file (400, code 16113, when the
+   * recording has none), `1` a mono downmix. Absent or any other integer serves the
+   * presentation the recording was created with.
+   */
+  RequestedChannels?: number;
+}
+
 /**
  * Result of `GET /Recordings/{sid}.wav`. `body` is the WAV bytes (after following any
  * redirect to archived storage); `contentType` is whatever the serving host declared.

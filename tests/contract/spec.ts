@@ -69,6 +69,8 @@ export interface SpecOp {
   auth: boolean;
   pathParams: string[];
   query: Map<string, { required: boolean; array: boolean; enum: Set<string> | null }>;
+  /** Declared request header names (e.g. `Idempotency-Key`). */
+  headers: Set<string>;
   body: BodySpec | null;
   /** Path template as a regex over the request pathname. */
   regex: RegExp;
@@ -132,7 +134,9 @@ export function specOps(): SpecOp[] {
       const params = [...shared, ...(op.parameters ?? []).map((p) => resolveParam(spec, p))];
       const query = new Map<string, { required: boolean; array: boolean; enum: Set<string> | null }>();
       const pathParams: string[] = [];
+      const headers = new Set<string>();
       for (const p of params) {
+        if (p.in === 'header') headers.add(p.name);
         if (p.in === 'query') {
           query.set(p.name, {
             required: !!p.required,
@@ -179,6 +183,7 @@ export function specOps(): SpecOp[] {
         auth: security.length > 0,
         pathParams,
         query,
+        headers,
         body,
         regex: new RegExp(`^${pattern}$`),
         literalWeight: path.replace(/\{[^}]+\}/g, '').length,

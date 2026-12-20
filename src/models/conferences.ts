@@ -65,15 +65,40 @@ export interface ParticipantList extends PageEnvelope {
   participants: Participant[];
 }
 
-/** v1 supports only `Status=completed`. */
-export interface EndConferenceRequest {
-  Status: 'completed';
+/**
+ * Body for `POST /Conferences/{sid}`. `Status=completed` ends the conference; `AnnounceUrl`
+ * plays audio or runs TwiML (Play, Say, Pause, Redirect) to the whole conference. Both are
+ * optional, so an announcement can be sent without ending the conference.
+ */
+export interface UpdateConferenceRequest {
+  Status?: 'completed';
+  AnnounceUrl?: string;
+  AnnounceMethod?: HttpMethod;
 }
 
-/** At least one of `Muted` / `Hold` must be set. */
+/**
+ * @deprecated Use {@link UpdateConferenceRequest}; `Status` is no longer required.
+ */
+export type EndConferenceRequest = UpdateConferenceRequest;
+
+/** Body for `POST /Conferences/{sid}/Participants/{callSid}`. */
 export interface UpdateParticipantRequest {
   Muted?: boolean;
   Hold?: boolean;
+  /** Played or run (TwiML with Play, Say, Pause or Redirect) while the participant is on hold. */
+  HoldUrl?: string;
+  /** Defaults to `GET`. */
+  HoldMethod?: HttpMethod;
+  /**
+   * Played or run to the participant. Refused before the conference starts and while the
+   * participant is on hold.
+   */
+  AnnounceUrl?: string;
+  AnnounceMethod?: HttpMethod;
+  /** Play a beep to the conference when the participant leaves. */
+  BeepOnExit?: boolean;
+  /** End the conference when the participant leaves. */
+  EndConferenceOnExit?: boolean;
   CallSidToCoach?: string;
   Coaching?: boolean;
 }
@@ -100,6 +125,46 @@ export interface CreateParticipantRequest {
   ConferenceStatusCallbackMethod?: HttpMethod;
   /** Space- or comma-separated conference event filter (default `start end`). */
   ConferenceStatusCallbackEvent?: string;
+  /** `true`, `false`, `onEnter` or `onExit` (default `true`). */
+  Beep?: Open<'true' | 'false' | 'onEnter' | 'onExit'>;
+  /** Played (audio) or run (TwiML) while the conference waits to start; empty plays nothing. */
+  WaitUrl?: string;
+  WaitMethod?: HttpMethod;
+  /** Maximum participants (2-250); applies when this participant creates the conference. */
+  MaxParticipants?: number;
+  /** Record the participant's call. */
+  Record?: boolean;
+  /** `mono` or `dual` (default `mono`). */
+  RecordingChannels?: Open<'mono' | 'dual'>;
+  /** `inbound`, `outbound` or `both` (default `both`). */
+  RecordingTrack?: Open<'inbound' | 'outbound' | 'both'>;
+  RecordingStatusCallback?: string;
+  RecordingStatusCallbackMethod?: HttpMethod;
+  /** `trim-silence` or `do-not-trim` for the participant recording. */
+  Trim?: Open<'trim-silence' | 'do-not-trim'>;
+  /** `true`, `false`, `record-from-start` or `do-not-record`. */
+  ConferenceRecord?: Open<'true' | 'false' | 'record-from-start' | 'do-not-record'>;
+  /** `trim-silence` or `do-not-trim` for the conference recording. */
+  ConferenceTrim?: Open<'trim-silence' | 'do-not-trim'>;
+  ConferenceRecordingStatusCallback?: string;
+  ConferenceRecordingStatusCallbackMethod?: HttpMethod;
+  /** `in-progress`, `completed`, `failed`, `absent`. Repeatable: rendered as multiple form params. */
+  ConferenceRecordingStatusCallbackEvent?: Array<
+    Open<'in-progress' | 'completed' | 'failed' | 'absent'>
+  >;
+  /** `Enable` or `DetectMessageEnd`. Detection on a participant is always asynchronous. */
+  MachineDetection?: Open<'Enable' | 'DetectMessageEnd'>;
+  /** Seconds to attempt detection before answering `unknown` (default 30). */
+  MachineDetectionTimeout?: number;
+  /** Milliseconds (1000-6000, default 2400). */
+  MachineDetectionSpeechThreshold?: number;
+  /** Milliseconds (500-5000, default 1200). */
+  MachineDetectionSpeechEndThreshold?: number;
+  /** Milliseconds (2000-10000, default 5000). */
+  MachineDetectionSilenceTimeout?: number;
+  /** Requested with the participant's `AnsweredBy` verdict. */
+  AmdStatusCallback?: string;
+  AmdStatusCallbackMethod?: HttpMethod;
 }
 
 export interface ListConferencesParams {

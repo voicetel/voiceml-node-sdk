@@ -30,6 +30,8 @@ export interface Application {
   sms_fallback_url?: string | null;
   /** HTTP method for sms_fallback_url; Twilio's default POST when unset. */
   sms_fallback_method?: Open<'GET' | 'POST'> | null;
+  /** Twilio Connect marketplace flag; accepted, stored and emitted. */
+  public_application_connect_enabled?: boolean | null;
 }
 
 export interface ApplicationList extends PageEnvelope {

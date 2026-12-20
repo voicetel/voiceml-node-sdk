@@ -5,6 +5,7 @@ export interface Queue {
   account_sid: string | null;
   friendly_name: string | null;
   current_size: number;
+  /** The maximum number of calls that can be in the queue (default 1000, maximum 5000). */
   max_size: number;
   average_wait_time: number;
   date_created: string | null;
@@ -39,14 +40,16 @@ export interface QueueMemberList extends PageEnvelope {
   uri: string;
 }
 
-/** Body for `POST /Queues`. Idempotent on `FriendlyName`. `MaxSize` 0 = unlimited (Twilio default). */
+/** Body for `POST /Queues`. Idempotent on `FriendlyName`. */
 export interface CreateQueueRequest {
   FriendlyName: string;
+  /** Maximum calls allowed in the queue (1-5000); omitted = 1000 (Twilio's default). */
   MaxSize?: number;
 }
 
 export interface UpdateQueueRequest {
   FriendlyName?: string;
+  /** Maximum calls allowed in the queue (1-5000); omitted leaves it unchanged. */
   MaxSize?: number;
 }
 

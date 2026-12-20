@@ -18,7 +18,7 @@ import type {
   ValidationRequest,
 } from '../models/index.js';
 import { paginate } from '../pagination.js';
-import type { Transport } from '../transport.js';
+import type { IdempotencyOptions, Transport } from '../transport.js';
 import { accountPath, BaseResource } from './base.js';
 
 /** The authenticated account itself (`/2010-04-01/Accounts/{AccountSid}.json`). */
@@ -47,8 +47,13 @@ export class AccountsResource {
    * Update the authenticated account's settings. A concurrent modification is rejected with
    * HTTP 409 (code 20409), raised as `ConflictError` — re-fetch and retry.
    */
-  async update(body: UpdateAccountRequest): Promise<Account> {
-    return this.#t.request<Account>({ method: 'POST', path: this.#selfPath(), form: body });
+  async update(body: UpdateAccountRequest, options: IdempotencyOptions = {}): Promise<Account> {
+    return this.#t.request<Account>({
+      method: 'POST',
+      idempotencyKey: options.idempotencyKey,
+      path: this.#selfPath(),
+      form: body,
+    });
   }
 
   /**
@@ -59,9 +64,10 @@ export class AccountsResource {
    * out of `console.log`, `util.inspect` and `JSON.stringify` output. A 409
    * surfaces as `ConflictError`.
    */
-  async rotateKey(): Promise<AccountWithKey> {
+  async rotateKey(options: IdempotencyOptions = {}): Promise<AccountWithKey> {
     const raw = await this.#t.request<Record<string, unknown>>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: accountPath(this.#t, ['RotateKey'], '.json'),
     });
     return shieldApiKey(raw);
@@ -105,9 +111,13 @@ export class OutgoingCallerIdsResource extends BaseResource {
   }
 
   /** Start verifying a caller ID. Returns the validation request (with its `validation_code`). */
-  async create(body: CreateOutgoingCallerIdRequest): Promise<ValidationRequest> {
+  async create(
+    body: CreateOutgoingCallerIdRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<ValidationRequest> {
     return this.t.request<ValidationRequest>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('OutgoingCallerIds'),
       form: body,
     });
@@ -120,9 +130,14 @@ export class OutgoingCallerIdsResource extends BaseResource {
     });
   }
 
-  async update(sid: string, body: UpdateOutgoingCallerIdRequest): Promise<OutgoingCallerId> {
+  async update(
+    sid: string,
+    body: UpdateOutgoingCallerIdRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<OutgoingCallerId> {
     return this.t.request<OutgoingCallerId>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('OutgoingCallerIds', sid),
       form: body,
     });

@@ -7,11 +7,16 @@ import type {
 } from '../models/index.js';
 import { paginate } from '../pagination.js';
 import { BaseResource } from './base.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 export class ApplicationsResource extends BaseResource {
-  async create(body: CreateApplicationRequest): Promise<Application> {
+  async create(
+    body: CreateApplicationRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Application> {
     return this.t.request<Application>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Applications'),
       form: body,
     });
@@ -37,9 +42,14 @@ export class ApplicationsResource extends BaseResource {
     });
   }
 
-  async update(applicationSid: string, body: UpdateApplicationRequest): Promise<Application> {
+  async update(
+    applicationSid: string,
+    body: UpdateApplicationRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Application> {
     return this.t.request<Application>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Applications', applicationSid),
       form: body,
     });

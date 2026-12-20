@@ -11,10 +11,16 @@ import type {
 } from '../models/index.js';
 import { paginate } from '../pagination.js';
 import { BaseResource } from './base.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 export class QueuesResource extends BaseResource {
-  async create(body: CreateQueueRequest): Promise<Queue> {
-    return this.t.request<Queue>({ method: 'POST', path: this.path('Queues'), form: body });
+  async create(body: CreateQueueRequest, options: IdempotencyOptions = {}): Promise<Queue> {
+    return this.t.request<Queue>({
+      method: 'POST',
+      idempotencyKey: options.idempotencyKey,
+      path: this.path('Queues'),
+      form: body,
+    });
   }
 
   async list(params: ListPageParams = {}): Promise<QueueList> {
@@ -34,9 +40,14 @@ export class QueuesResource extends BaseResource {
     return this.t.request<Queue>({ method: 'GET', path: this.path('Queues', queueSid) });
   }
 
-  async update(queueSid: string, body: UpdateQueueRequest): Promise<Queue> {
+  async update(
+    queueSid: string,
+    body: UpdateQueueRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Queue> {
     return this.t.request<Queue>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Queues', queueSid),
       form: body,
     });
@@ -66,9 +77,14 @@ export class QueuesResource extends BaseResource {
     });
   }
 
-  async dequeueFront(queueSid: string, body: DequeueRequest): Promise<QueueMember> {
+  async dequeueFront(
+    queueSid: string,
+    body: DequeueRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<QueueMember> {
     return this.t.request<QueueMember>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Queues', queueSid, 'Members', 'Front'),
       form: body,
     });
@@ -85,9 +101,11 @@ export class QueuesResource extends BaseResource {
     queueSid: string,
     callSid: string,
     body: DequeueRequest,
+    options: IdempotencyOptions = {},
   ): Promise<QueueMember> {
     return this.t.request<QueueMember>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Queues', queueSid, 'Members', callSid),
       form: body,
     });

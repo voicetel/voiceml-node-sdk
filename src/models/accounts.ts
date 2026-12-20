@@ -37,6 +37,12 @@ export interface UpdateAccountRequest {
   AwsAccessKeyId?: string;
   AwsSecretAccessKey?: string;
   AwsKmsKeyId?: string;
+  /**
+   * VoiceML extension: upload each call, message, recording and payment record to the
+   * account's S3 bucket before retention deletes it. Takes effect only when the `Aws*` fields
+   * are complete. Default `false`.
+   */
+  RetentionBackupEnabled?: boolean;
   /** Source CIDRs allowed to call the API with this account's key (repeated `AllowCidr`). */
   AllowCidr?: string[];
 }

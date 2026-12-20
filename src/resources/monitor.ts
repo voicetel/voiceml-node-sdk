@@ -24,8 +24,9 @@ export class MonitorAlertsResource {
   }
 
   /**
-   * List alerts (page 0 only; `PageSize` limits the rows, default 50, capped at
-   * 1000). The list omits the request/response detail — `fetch()` includes it.
+   * List alerts, newest first, paged by `Page` (`PageSize` default 50, capped at 1000). A
+   * full page links the next one. The list omits the request/response detail — `fetch()`
+   * includes it.
    */
   async list(params: ListMonitorAlertsParams = {}): Promise<MonitorV1AlertList> {
     return this.t.request<MonitorV1AlertList>({
@@ -39,6 +40,8 @@ export class MonitorAlertsResource {
           params.StartDate instanceof Date ? isoDateTime(params.StartDate) : params.StartDate,
         EndDate: params.EndDate instanceof Date ? isoDateTime(params.EndDate) : params.EndDate,
         PageSize: params.PageSize,
+        Page: params.Page,
+        PageToken: params.PageToken,
       },
     });
   }
@@ -51,7 +54,7 @@ export class MonitorAlertsResource {
     });
   }
 
-  /** Lazily walk the alerts page (single page on the server today). */
+  /** Lazily walk every alerts page, following the continuation links. */
   async *iterate(
     params: ListMonitorAlertsParams = {},
   ): AsyncGenerator<MonitorV1Alert, void, void> {

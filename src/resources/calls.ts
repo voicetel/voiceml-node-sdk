@@ -17,7 +17,7 @@ import type {
   ListCallRecordingsParams,
   ListCallsParams,
   ListPageParams,
-  Notification,
+  NotificationFetch,
   NotificationList,
   Recording,
   RecordingList,
@@ -36,6 +36,7 @@ import type {
 } from '../models/index.js';
 import { paginate } from '../pagination.js';
 import { BaseResource } from './base.js';
+import type { IdempotencyOptions } from '../transport.js';
 
 export class CallsResource extends BaseResource {
   async list(params: ListCallsParams = {}): Promise<CallList> {
@@ -46,17 +47,27 @@ export class CallsResource extends BaseResource {
     });
   }
 
-  async create(body: CreateCallRequest): Promise<Call> {
-    return this.t.request<Call>({ method: 'POST', path: this.path('Calls'), form: body });
+  async create(body: CreateCallRequest, options: IdempotencyOptions = {}): Promise<Call> {
+    return this.t.request<Call>({
+      method: 'POST',
+      idempotencyKey: options.idempotencyKey,
+      path: this.path('Calls'),
+      form: body,
+    });
   }
 
   async get(callSid: string): Promise<Call> {
     return this.t.request<Call>({ method: 'GET', path: this.path('Calls', callSid) });
   }
 
-  async update(callSid: string, body: UpdateCallRequest): Promise<Call> {
+  async update(
+    callSid: string,
+    body: UpdateCallRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Call> {
     return this.t.request<Call>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid),
       form: body,
     });
@@ -79,9 +90,14 @@ export class CallsResource extends BaseResource {
     });
   }
 
-  async startRecording(callSid: string, body: StartRecordingRequest = {}): Promise<Recording> {
+  async startRecording(
+    callSid: string,
+    body: StartRecordingRequest = {},
+    options: IdempotencyOptions = {},
+  ): Promise<Recording> {
     return this.t.request<Recording>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Recordings'),
       form: body,
     });
@@ -102,9 +118,11 @@ export class CallsResource extends BaseResource {
     callSid: string,
     recordingSid: string,
     body: UpdateCallRecordingRequest,
+    options: IdempotencyOptions = {},
   ): Promise<Recording> {
     return this.t.request<Recording>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Recordings', recordingSid),
       form: body,
     });
@@ -119,9 +137,14 @@ export class CallsResource extends BaseResource {
 
   // --- Media Streams (start / stop) ---
 
-  async startStream(callSid: string, body: StartStreamRequest): Promise<Stream> {
+  async startStream(
+    callSid: string,
+    body: StartStreamRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<Stream> {
     return this.t.request<Stream>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Streams'),
       form: body,
     });
@@ -131,9 +154,11 @@ export class CallsResource extends BaseResource {
     callSid: string,
     streamSid: string,
     body: StopStreamRequest = { Status: 'stopped' },
+    options: IdempotencyOptions = {},
   ): Promise<Stream> {
     return this.t.request<Stream>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Streams', streamSid),
       form: body,
     });
@@ -141,9 +166,14 @@ export class CallsResource extends BaseResource {
 
   // --- SIPREC (start / stop) ---
 
-  async startSiprec(callSid: string, body: StartSiprecRequest = {}): Promise<SiprecSession> {
+  async startSiprec(
+    callSid: string,
+    body: StartSiprecRequest = {},
+    options: IdempotencyOptions = {},
+  ): Promise<SiprecSession> {
     return this.t.request<SiprecSession>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Siprec'),
       form: body,
     });
@@ -153,9 +183,11 @@ export class CallsResource extends BaseResource {
     callSid: string,
     siprecSid: string,
     body: StopSiprecRequest = { Status: 'stopped' },
+    options: IdempotencyOptions = {},
   ): Promise<SiprecSession> {
     return this.t.request<SiprecSession>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Siprec', siprecSid),
       form: body,
     });
@@ -166,25 +198,29 @@ export class CallsResource extends BaseResource {
   async createTranscription(
     callSid: string,
     body: CreateTranscriptionRequest = {},
+    options: IdempotencyOptions = {},
   ): Promise<CallTranscription> {
-    return this.startTranscription(callSid, body);
+    return this.startTranscription(callSid, body, options);
   }
 
   async updateTranscription(
     callSid: string,
     transcriptionSid: string,
     body: UpdateTranscriptionRequest = { Status: 'stopped' },
+    options: IdempotencyOptions = {},
   ): Promise<CallTranscription> {
-    return this.stopTranscription(callSid, transcriptionSid, body);
+    return this.stopTranscription(callSid, transcriptionSid, body, options);
   }
 
   /** @deprecated Use {@link createTranscription}. */
   async startTranscription(
     callSid: string,
     body: StartTranscriptionRequest = {},
+    options: IdempotencyOptions = {},
   ): Promise<CallTranscription> {
     return this.t.request<CallTranscription>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Transcriptions'),
       form: body,
     });
@@ -194,9 +230,11 @@ export class CallsResource extends BaseResource {
     callSid: string,
     transcriptionSid: string,
     body: StopTranscriptionRequest = { Status: 'stopped' },
+    options: IdempotencyOptions = {},
   ): Promise<CallTranscription> {
     return this.t.request<CallTranscription>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Transcriptions', transcriptionSid),
       form: body,
     });
@@ -209,9 +247,14 @@ export class CallsResource extends BaseResource {
    * `CallPayment`. Returns 403 when the tenant is not `pay_enabled` or has no
    * `stripe_secret_key` configured.
    */
-  async startPayment(callSid: string, params: CreatePaymentParams): Promise<CallPayment> {
+  async startPayment(
+    callSid: string,
+    params: CreatePaymentParams,
+    options: IdempotencyOptions = {},
+  ): Promise<CallPayment> {
     return this.t.request<CallPayment>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Payments'),
       form: params,
     });
@@ -226,9 +269,11 @@ export class CallsResource extends BaseResource {
     callSid: string,
     paymentSid: string,
     params: UpdatePaymentParams,
+    options: IdempotencyOptions = {},
   ): Promise<CallPayment> {
     return this.t.request<CallPayment>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'Payments', paymentSid),
       form: params,
     });
@@ -247,8 +292,8 @@ export class CallsResource extends BaseResource {
     });
   }
 
-  async getNotification(callSid: string, notificationSid: string): Promise<Notification> {
-    return this.t.request<Notification>({
+  async getNotification(callSid: string, notificationSid: string): Promise<NotificationFetch> {
+    return this.t.request<NotificationFetch>({
       method: 'GET',
       path: this.path('Calls', callSid, 'Notifications', notificationSid),
     });
@@ -266,9 +311,11 @@ export class CallsResource extends BaseResource {
   async sendUserDefinedMessage(
     callSid: string,
     body: SendUserDefinedMessageRequest,
+    options: IdempotencyOptions = {},
   ): Promise<UserDefinedMessage> {
     return this.t.request<UserDefinedMessage>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'UserDefinedMessages'),
       form: body,
     });
@@ -277,9 +324,11 @@ export class CallsResource extends BaseResource {
   async createUserDefinedMessageSubscription(
     callSid: string,
     body: CreateUserDefinedMessageSubscriptionRequest,
+    options: IdempotencyOptions = {},
   ): Promise<UserDefinedMessageSubscription> {
     return this.t.request<UserDefinedMessageSubscription>({
       method: 'POST',
+      idempotencyKey: options.idempotencyKey,
       path: this.path('Calls', callSid, 'UserDefinedMessageSubscriptions'),
       form: body,
     });
