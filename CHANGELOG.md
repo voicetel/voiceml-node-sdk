@@ -3,6 +3,19 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.9] - 2026-12-20
+
+### Added
+
+- **Recordings** — `StartRecordingRequest.Trim` (REST call recording create) accepts
+  `trim-silence` to trim leading and trailing silence from the finished recording, or
+  `do-not-trim` (the REST default, unlike the `<Record>` verb) to leave it untouched. Any
+  other value trims nothing, matching live Twilio.
+
+### Changed
+
+- The vendored OpenAPI fixture is refreshed to canonical spec 0.9.9.
+
 ## [0.9.8] - 2026-12-20
 
 0.9.7 was never published. Its changes are included here.
