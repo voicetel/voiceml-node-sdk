@@ -65,4 +65,4 @@ jobs:
       - name: Test fixtures stay out of the tarball
         run: |
           npm pack --dry-run --json > pack.json
-          node -e "const [p]=require('./pack.json'); const bad=p.files.map(f=>f.path).filter(f=>!/^(dist\/|README\.md$|CHANGELOG\.md$|LICENSE$|package\.json$)/.test(f)); if (bad.length) { console.error('unexpected files:', bad); process.exit(1); }"
+          node -e "const r=require('./pack.json'); const [p]=Array.isArray(r)?r:Object.values(r); if (!p) { console.error('missing package metadata'); process.exit(1); } const bad=p.files.map(f=>f.path).filter(f=>!/^(dist\/|README\.md$|CHANGELOG\.md$|LICENSE$|package\.json$)/.test(f)); if (bad.length) { console.error('unexpected files:', bad); process.exit(1); }"

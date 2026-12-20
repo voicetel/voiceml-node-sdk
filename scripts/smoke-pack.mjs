@@ -28,7 +28,9 @@ const run = (cmd, args, cwd) => {
   }
 };
 
-const [packed] = JSON.parse(run(npm, ['pack', '--json', '--pack-destination', work], repo));
+const packResult = JSON.parse(run(npm, ['pack', '--json', '--pack-destination', work], repo));
+const [packed] = Array.isArray(packResult) ? packResult : Object.values(packResult);
+if (!packed) throw new Error('npm pack returned no package metadata');
 const tarball = join(work, packed.filename);
 console.log(`packed ${packed.filename} (${packed.files.length} files)`);
 const leaked = packed.files.map((f) => f.path).filter((p) => !/^(dist\/|README\.md$|CHANGELOG\.md$|LICENSE$|package\.json$)/.test(p));
