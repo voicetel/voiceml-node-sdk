@@ -29,7 +29,7 @@ The official TypeScript / Node client for the [VoiceML REST API](https://voicete
 ## ✨ Features
 
 ### 🛡️ Strongly Typed End-to-End
-- **Verified source snapshot:** at [`0b39da5`](https://github.com/voicetel/voiceml-node-sdk/commit/0b39da5c855496e498c1a75579b92a59721d5b60), the spec-driven contract test covers **346 of 346 operations** in the vendored OpenAPI 0.9.11 document, with typed request parameters and response models (method, path, host, auth and parameter names).
+- **Verified source snapshot:** at [`a7cfe65`](https://github.com/voicetel/voiceml-node-sdk/commit/a7cfe65ba66815335f984c7294cc680339c67419), the spec-driven contract test covers **346 of 346 operations** in the vendored OpenAPI 0.9.11 document, with typed request parameters and response models (method, path, host, auth and parameter names).
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Nullable where the API is nullable.** Response fields the spec marks nullable are typed `T | null`; fields the server may omit are optional. Response enums are open (`'queued' | 'ringing' | … | (string & {})`), so a value added server-side never breaks your code.
 - **Twilio-compatible wire format** — `account_sid`, `from`, `to`, status callbacks and the paginated list envelopes use the field names Twilio's API documents.
