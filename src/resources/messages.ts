@@ -69,12 +69,11 @@ export class MessagesResource extends BaseResource {
 
   /**
    * Submit delivery feedback for a Message
-   * (`POST …/Messages/{Sid}/Feedback.json`). An omitted `Outcome` is echoed back
-   * as `unconfirmed`.
+   * (`POST …/Messages/{Sid}/Feedback.json`). `Outcome` is required.
    */
   async createFeedback(
     messageSid: string,
-    body: CreateMessageFeedbackRequest = {},
+    body: CreateMessageFeedbackRequest,
     options: IdempotencyOptions = {},
   ): Promise<MessageFeedback> {
     return this.t.request<MessageFeedback>({

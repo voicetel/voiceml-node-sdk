@@ -107,6 +107,7 @@ export interface UpdateParticipantRequest {
 export interface CreateParticipantRequest {
   From: string;
   To: string;
+  Byoc?: string;
   Label?: string;
   Muted?: boolean;
   StartConferenceOnEnter?: boolean;

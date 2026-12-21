@@ -3,6 +3,22 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.11] - 2026-12-21
+
+### Added
+
+- **Calls** — `UpdateCallRequest.TimeLimit` for `calls.update()`.
+- **Participants** — `CreateParticipantRequest.Byoc` for conference participant create.
+
+### Changed
+
+- The vendored OpenAPI fixture is refreshed to canonical spec 0.9.11 (including
+  the 0.9.10 Message Feedback contract update).
+- **Messages** — `CreateMessageFeedbackRequest.Outcome` is now required; an omitted
+  or invalid outcome is rejected by the API (400/70002 or 400/20001), and an
+  unknown message is 400/code 0. `messages.createFeedback()` now requires the
+  body argument.
+
 ## [0.9.9] - 2026-12-20
 
 ### Added

@@ -159,9 +159,8 @@ export interface MessageFeedback {
 }
 
 /**
- * Body for `POST /Messages/{MessageSid}/Feedback.json`. An omitted `Outcome` is
- * echoed back as `unconfirmed`.
+ * Body for `POST /Messages/{MessageSid}/Feedback.json`. `Outcome` is required.
  */
 export interface CreateMessageFeedbackRequest {
-  Outcome?: 'confirmed' | 'unconfirmed';
+  Outcome: 'confirmed' | 'unconfirmed';
 }
