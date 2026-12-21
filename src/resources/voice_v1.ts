@@ -1,5 +1,6 @@
-import { encodePathSegment, route } from '../encoding.js';
+import { dateOnly, encodePathSegment, route } from '../encoding.js';
 import type {
+  ExportArchive,
   CreateVoiceV1ByocTrunkRequest,
   CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest,
   CreateVoiceV1ConnectionPolicyRequest,
@@ -26,6 +27,7 @@ import type {
   VoiceV1DialingPermissionsCountryList,
   VoiceV1DialingPermissionsHrsPrefixList,
   VoiceV1DialingPermissionsSettings,
+  VoiceV1ExportDayList,
   VoiceV1IpRecord,
   VoiceV1IpRecordList,
   VoiceV1SourceIpMapping,
@@ -51,6 +53,8 @@ export class VoiceV1Resource {
   readonly dialingPermissions: VoiceV1DialingPermissionsResource;
   readonly sourceIpMappings: VoiceV1SourceIpMappingsResource;
   readonly ipRecords: VoiceV1IpRecordsResource;
+  readonly archivedCalls: VoiceV1ArchivedCallsResource;
+  readonly exportDays: VoiceV1ExportDaysResource;
 
   constructor(transport: Transport) {
     this.byocTrunks = new VoiceV1ByocTrunksResource(transport);
@@ -59,6 +63,8 @@ export class VoiceV1Resource {
     this.dialingPermissions = new VoiceV1DialingPermissionsResource(transport);
     this.sourceIpMappings = new VoiceV1SourceIpMappingsResource(transport);
     this.ipRecords = new VoiceV1IpRecordsResource(transport);
+    this.archivedCalls = new VoiceV1ArchivedCallsResource(transport);
+    this.exportDays = new VoiceV1ExportDaysResource(transport);
   }
 }
 
@@ -472,5 +478,68 @@ export class VoiceV1SettingsResource {
       path: '/v1/Settings',
       form: body,
     });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Archived Calls — /v1/Archives/{Date}/Calls/{Sid}
+// ---------------------------------------------------------------------------
+
+/** Archived call records in Bulk Export (`VoiceV1ArchivedCall`). */
+export class VoiceV1ArchivedCallsResource {
+  constructor(private readonly t: Transport) {}
+
+  /**
+   * Delete one archived call record. Unknown calls and repeated deletion are idempotent.
+   * This does not delete the record from the live Voice API.
+   *
+   * @param date Call date in UTC (`YYYY-MM-DD`; a `Date` is converted to its UTC day).
+   * @param sid Twilio-provided Call SID.
+   */
+  async delete(date: string | Date, sid: string): Promise<void> {
+    const day = dateOnly(date) as string;
+    await this.t.request<void>({
+      method: 'DELETE',
+      path: route`/v1/Archives/${day}/Calls/${sid}`,
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Export Days — /v1/Exports/Calls/Days
+// ---------------------------------------------------------------------------
+
+/** Calls Day files in Bulk Export (`VoiceV1ExportDay`). */
+export class VoiceV1ExportDaysResource {
+  constructor(private readonly t: Transport) {}
+
+  /** List the available Calls Day objects. */
+  async list(): Promise<VoiceV1ExportDayList> {
+    return this.t.request<VoiceV1ExportDayList>({
+      method: 'GET',
+      path: '/v1/Exports/Calls/Days',
+    });
+  }
+
+  /**
+   * Fetch one Calls Day file. The API answers with a redirect to a presigned gzip
+   * JSON-lines file; the redirect is followed without forwarding credentials to a
+   * different host.
+   *
+   * @param day UTC day of the exported Calls file (`YYYY-MM-DD`; a `Date` is converted
+   * to its UTC day).
+   */
+  async fetch(day: string | Date): Promise<ExportArchive> {
+    const date = dateOnly(day) as string;
+    const res = await this.t.fetchBytes({
+      path: route`/v1/Exports/Calls/Days/${date}`,
+      accept: '*/*',
+    });
+    return {
+      date,
+      body: res.body,
+      contentType: res.headers.get('content-type') ?? 'application/octet-stream',
+      redirected: res.redirected,
+    };
   }
 }

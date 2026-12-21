@@ -21,6 +21,25 @@ export interface VoiceV1Meta {
 }
 
 // ---------------------------------------------------------------------------
+// Export Days — /v1/Exports/Calls/Days
+// ---------------------------------------------------------------------------
+
+/** A Calls Day object in Bulk Export. */
+export interface VoiceV1ExportDay {
+  create_date?: string | null;
+  day?: string;
+  friendly_name?: string | null;
+  redirect_to?: string | null;
+  resource_type?: string;
+  size?: number;
+}
+
+export interface VoiceV1ExportDayList {
+  days: VoiceV1ExportDay[];
+  meta: VoiceV1Meta;
+}
+
+// ---------------------------------------------------------------------------
 // IpRecord — /v1/IpRecords
 // ---------------------------------------------------------------------------
 

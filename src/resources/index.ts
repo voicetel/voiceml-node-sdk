@@ -114,6 +114,8 @@ export {
 } from './sip.js';
 export {
   VoiceV1Resource,
+  VoiceV1ArchivedCallsResource,
+  VoiceV1ExportDaysResource,
   VoiceV1IpRecordsResource,
   VoiceV1SourceIpMappingsResource,
   VoiceV1ByocTrunksResource,
