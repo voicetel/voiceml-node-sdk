@@ -3,6 +3,20 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.12] - 2026-12-21
+
+### Added
+
+- **Archived Calls** — `voiceV1.archivedCalls.delete(date, sid)` for
+  `DELETE /v1/Archives/{Date}/Calls/{Sid}`. Unknown calls and repeated deletion are
+  idempotent; the live Voice API call record is not deleted.
+- **Calls Day exports** — `voiceV1.exportDays.list()` and
+  `voiceV1.exportDays.fetch(day)` for listing and downloading Calls Day files.
+
+### Changed
+
+- The vendored OpenAPI fixture is refreshed to canonical spec 0.9.12.
+
 ## [0.9.11] - 2026-12-21
 
 ### Added
