@@ -164,6 +164,7 @@ export interface UpdateCallRequest {
   StatusCallback?: string;
   StatusCallbackMethod?: string;
   StatusCallbackEvent?: CallStatusCallbackEvent[];
+  TimeLimit?: number;
 }
 
 /**
