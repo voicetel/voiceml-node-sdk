@@ -14,7 +14,7 @@ const PATH = `/2010-04-01/Accounts/${ACCOUNT_SID}/SIP/CredentialLists/${CL}/Cred
 
 const PROVISION_CODE = {
   sid: 'PG' + '7'.repeat(32),
-  code: 'AB12-CD34',
+  code: 'AB23-CDEF',
   expires_at: '2027-01-21T10:00:00Z',
 };
 

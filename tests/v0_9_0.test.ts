@@ -763,7 +763,7 @@ describe('Conversations V1 — Configuration', () => {
       jsonResponse(CFG),
       jsonResponse(WBH),
       jsonResponse(WBH),
-      jsonResponse({ addresses: [ADDR], meta: metaEnvelope() }),
+      jsonResponse({ address_configurations: [ADDR], meta: metaEnvelope() }),
       jsonResponse(ADDR, 201),
       jsonResponse(ADDR),
       jsonResponse(ADDR),

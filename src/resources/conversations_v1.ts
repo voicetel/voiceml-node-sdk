@@ -7,6 +7,7 @@ import type {
   ConversationsV1Conversation,
   ConversationsV1ConversationList,
   ConversationsV1ConversationMessage,
+  ConversationsV1ConversationMessageChannelMetadata,
   ConversationsV1ConversationMessageList,
   ConversationsV1ConversationMessageReceipt,
   ConversationsV1ConversationMessageReceiptList,
@@ -41,6 +42,7 @@ import type {
   ConversationsV1ServiceRole,
   ConversationsV1ServiceRoleList,
   ConversationsV1ServiceUser,
+  ConversationsV1ServiceUserConversation,
   ConversationsV1ServiceUserConversationList,
   ConversationsV1ServiceUserList,
   ConversationsV1ServiceWebhookConfiguration,
@@ -85,6 +87,7 @@ import type {
   UpdateConversationsV1ServiceConversationScopedWebhookRequest,
   UpdateConversationsV1ServiceNotificationRequest,
   UpdateConversationsV1ServiceRoleRequest,
+  UpdateConversationsV1ServiceUserConversationRequest,
   UpdateConversationsV1ServiceUserRequest,
   UpdateConversationsV1ServiceWebhookConfigurationRequest,
   UpdateConversationsV1UserConversationRequest,
@@ -163,6 +166,26 @@ export class ConversationsV1ConversationMessageReceiptsResource {
   }
 }
 
+/** Sub-resource for a Conversation Message's channel metadata. */
+export class ConversationsV1ConversationMessageChannelMetadataResource {
+  private readonly t: Transport;
+  private readonly conversationSid: string;
+  private readonly messageSid: string;
+
+  constructor(transport: Transport, conversationSid: string, messageSid: string) {
+    this.t = transport;
+    this.conversationSid = conversationSid;
+    this.messageSid = messageSid;
+  }
+
+  async fetch(): Promise<ConversationsV1ConversationMessageChannelMetadata> {
+    return this.t.request<ConversationsV1ConversationMessageChannelMetadata>({
+      method: 'GET',
+      path: route`/v1/Conversations/${this.conversationSid}/Messages/${this.messageSid}/ChannelMetadata`,
+    });
+  }
+}
+
 /** Sub-resource for `/v1/Conversations/{ConversationSid}/Messages[/{MessageSid}]`. */
 export class ConversationsV1ConversationMessagesResource {
   private readonly t: Transport;
@@ -226,6 +249,17 @@ export class ConversationsV1ConversationMessagesResource {
   /** Returns the per-message receipts sub-resource. */
   receipts(messageSid: string): ConversationsV1ConversationMessageReceiptsResource {
     return new ConversationsV1ConversationMessageReceiptsResource(
+      this.t,
+      this.conversationSid,
+      messageSid,
+    );
+  }
+
+  /** Returns the channel-metadata sub-resource for this message. */
+  channelMetadata(
+    messageSid: string,
+  ): ConversationsV1ConversationMessageChannelMetadataResource {
+    return new ConversationsV1ConversationMessageChannelMetadataResource(
       this.t,
       this.conversationSid,
       messageSid,
@@ -866,6 +900,35 @@ export class ConversationsV1ServiceConversationMessageReceiptsResource {
   }
 }
 
+/** Sub-resource for a service-scoped Conversation Message's channel metadata. */
+export class ConversationsV1ServiceConversationMessageChannelMetadataResource {
+  private readonly t: Transport;
+  private readonly chatServiceSid: string;
+  private readonly conversationSid: string;
+  private readonly messageSid: string;
+
+  constructor(
+    transport: Transport,
+    chatServiceSid: string,
+    conversationSid: string,
+    messageSid: string,
+  ) {
+    this.t = transport;
+    this.chatServiceSid = chatServiceSid;
+    this.conversationSid = conversationSid;
+    this.messageSid = messageSid;
+  }
+
+  async fetch(): Promise<ConversationsV1ConversationMessageChannelMetadata> {
+    return this.t.request<ConversationsV1ConversationMessageChannelMetadata>({
+      method: 'GET',
+      path:
+        route`/v1/Services/${this.chatServiceSid}/Conversations/${this.conversationSid}` +
+        route`/Messages/${this.messageSid}/ChannelMetadata`,
+    });
+  }
+}
+
 /**
  * Sub-resource for
  * `/v1/Services/{ChatServiceSid}/Conversations/{ConversationSid}/Messages[/{MessageSid}]`.
@@ -937,6 +1000,18 @@ export class ConversationsV1ServiceConversationMessagesResource {
     messageSid: string,
   ): ConversationsV1ServiceConversationMessageReceiptsResource {
     return new ConversationsV1ServiceConversationMessageReceiptsResource(
+      this.t,
+      this.chatServiceSid,
+      this.conversationSid,
+      messageSid,
+    );
+  }
+
+  /** Returns the channel-metadata sub-resource for this service message. */
+  channelMetadata(
+    messageSid: string,
+  ): ConversationsV1ServiceConversationMessageChannelMetadataResource {
+    return new ConversationsV1ServiceConversationMessageChannelMetadataResource(
       this.t,
       this.chatServiceSid,
       this.conversationSid,
@@ -1244,7 +1319,7 @@ export class ConversationsV1ServiceRolesResource {
   }
 }
 
-/** Sub-resource for `/v1/Services/{ChatServiceSid}/Users/{UserSid}/Conversations` (list-only). */
+/** Sub-resource for `/v1/Services/{ChatServiceSid}/Users/{UserSid}/Conversations`. */
 export class ConversationsV1ServiceUserConversationsResource {
   private readonly t: Transport;
   private readonly chatServiceSid: string;
@@ -1256,13 +1331,43 @@ export class ConversationsV1ServiceUserConversationsResource {
     this.userSid = userSid;
   }
 
+  private root(tail?: string): string {
+    const base = route`/v1/Services/${this.chatServiceSid}/Users/${this.userSid}/Conversations`;
+    return tail === undefined ? base : `${base}/${encodePathSegment(tail)}`;
+  }
+
   async list(
     params: ListConversationsV1PageParams = {},
   ): Promise<ConversationsV1ServiceUserConversationList> {
     return this.t.request<ConversationsV1ServiceUserConversationList>({
       method: 'GET',
-      path: route`/v1/Services/${this.chatServiceSid}/Users/${this.userSid}/Conversations`,
+      path: this.root(),
       params,
+    });
+  }
+
+  async fetch(conversationSid: string): Promise<ConversationsV1ServiceUserConversation> {
+    return this.t.request<ConversationsV1ServiceUserConversation>({
+      method: 'GET',
+      path: this.root(conversationSid),
+    });
+  }
+
+  async update(
+    conversationSid: string,
+    body: UpdateConversationsV1ServiceUserConversationRequest,
+  ): Promise<ConversationsV1ServiceUserConversation> {
+    return this.t.request<ConversationsV1ServiceUserConversation>({
+      method: 'POST',
+      path: this.root(conversationSid),
+      form: body,
+    });
+  }
+
+  async delete(conversationSid: string): Promise<void> {
+    await this.t.request<void>({
+      method: 'DELETE',
+      path: this.root(conversationSid),
     });
   }
 }
@@ -1284,7 +1389,7 @@ export class ConversationsV1ServiceUserScoped {
  * Service-scoped users surface:
  *
  * - **Callable**: `users(userSid)` returns a {@link ConversationsV1ServiceUserScoped}
- *   carrying `.conversations.list()`.
+ *   carrying `.conversations.*`.
  * - **Methods**: standard CRUD on `/v1/Services/{Sid}/Users[/{Sid}]`.
  */
 export type ConversationsV1ServiceUsersCallable = ((

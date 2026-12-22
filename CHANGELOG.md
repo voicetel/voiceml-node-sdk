@@ -3,6 +3,38 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.16] - 2026-12-22
+
+This release includes the canonical 0.9.14, 0.9.15 and 0.9.16 API changes.
+
+### Added
+
+- Account- and service-scoped Conversation Message Channel Metadata fetches through
+  `conversations.messages(conversationSid).channelMetadata(messageSid).fetch()` and the
+  equivalent service-scoped messages surface. Both return the new
+  `ConversationsV1ConversationMessageChannelMetadata` model.
+- Service-scoped User Conversation `fetch`, `update` and `delete` under
+  `services(chatServiceSid).users(userSid).conversations`. Updates accept
+  `LastReadMessageIndex`, `LastReadTimestamp` and `NotificationLevel`; added the
+  `UpdateConversationsV1ServiceUserConversationRequest` model.
+- `Configuration.Filters`, `Configuration.Triggers` and `Configuration.ReplayAfter`
+  on account- and service-scoped Conversation Webhook create and update. Filters and
+  triggers are encoded as repeated dotted form fields.
+
+### Changed
+
+- Account- and service-scoped Conversation Message Receipt `status` is nullable. Response
+  enums remain open to future server values.
+- `ConversationsV1ConfigAddressList.addresses` is renamed to
+  `address_configurations`, matching the required response array in the spec.
+- The VoiceML provisioning-code extension now documents the valid `AB23-CDEF` example,
+  its four-character groups pattern, and an exact code length of nine.
+- The vendored OpenAPI fixture is refreshed to canonical spec 0.9.16
+  (canonical snapshot SHA-256 `7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`;
+  vendored fixture SHA-256 `83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e`
+  after the established public base-URL substitution), covering 201 paths and
+  355 operations. The idempotency-enabled operation count remains 55.
+
 ## [0.9.13] - 2026-12-22
 
 ### Added

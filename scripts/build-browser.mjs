@@ -1,7 +1,7 @@
 // Build the browser script-tag bundle: a self-contained IIFE that exposes the SDK as a
 // `window.VoiceML` global. It is written under dist/browser/ (which the npm tarball already
 // ships via the `files` allowlist) so jsDelivr and unpkg serve it automatically, e.g.
-//   <script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.13/dist/browser/voiceml.global.min.js"></script>
+//   <script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.16/dist/browser/voiceml.global.min.js"></script>
 // The SDK is pure web-platform code (fetch, URL, TextEncoder, AbortController — no node:
 // imports), so a single esbuild IIFE is the whole story; no polyfills or shims are needed.
 import { build } from 'esbuild';
