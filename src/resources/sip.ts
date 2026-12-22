@@ -6,6 +6,7 @@ import type {
   CreateSipIpAccessControlListMappingRequest,
   CreateSipIpAccessControlListRequest,
   CreateSipIpAddressRequest,
+  CreateSipProvisionCodeRequest,
   ListSipFilteredPageParams,
   ListSipPageParams,
   SipAuthDomainMapping,
@@ -25,6 +26,7 @@ import type {
   SipIpAccessControlListMappingList,
   SipIpAddress,
   SipIpAddressList,
+  SipProvisionCode,
   SipRegistration,
   SipRegistrationList,
   UpdateSipCredentialListRequest,
@@ -350,9 +352,8 @@ export class SipCredentialsResource extends BaseResource {
     this.clSid = credentialListSid;
   }
 
-  private root(tail?: string): string {
-    return this.path('SIP', 'CredentialLists', this.clSid,
-      'Credentials', ...(tail ? [tail] : []));
+  private root(...tail: string[]): string {
+    return this.path('SIP', 'CredentialLists', this.clSid, 'Credentials', ...tail);
   }
 
   async list(params: ListSipPageParams = {}): Promise<SipCredentialListPage> {
@@ -399,6 +400,20 @@ export class SipCredentialsResource extends BaseResource {
     await this.t.request<void>({
       method: 'DELETE',
       path: this.root(credentialSid),
+    });
+  }
+
+  /** Mint a single-use, 30-day device provisioning activation code (VoiceML extension). */
+  async provisionCode(
+    credentialSid: string,
+    body: CreateSipProvisionCodeRequest,
+    options: IdempotencyOptions = {},
+  ): Promise<SipProvisionCode> {
+    return this.t.request<SipProvisionCode>({
+      method: 'POST',
+      idempotencyKey: options.idempotencyKey,
+      path: this.root(credentialSid, 'ProvisionCodes'),
+      form: body,
     });
   }
 }

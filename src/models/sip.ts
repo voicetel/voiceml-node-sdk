@@ -73,6 +73,14 @@ export interface SipCredentialListPage extends PageEnvelope {
   credentials: SipCredential[];
 }
 
+/** Single-use device provisioning activation code for one SIP Credential (VoiceML extension). */
+export interface SipProvisionCode {
+  sid: string;
+  code: string;
+  /** RFC 3339 expiry timestamp. */
+  expires_at: string;
+}
+
 /** A named bag of CIDR-bound IP addresses — Twilio-compatible `AL…`. */
 export interface SipIpAccessControlList {
   sid: string | null;
@@ -212,6 +220,14 @@ export interface UpdateSipCredentialListRequest {
 export interface CreateSipCredentialRequest {
   Username: string;
   Password: string;
+}
+
+/**
+ * Body for the VoiceML extension `POST …/Credentials/{Sid}/ProvisionCodes.json`.
+ * `Domain` accepts a bare provisioning label or a full `<label>.vml.voice.tel` name.
+ */
+export interface CreateSipProvisionCodeRequest {
+  Domain: string;
 }
 
 /** Only the password is mutable; username is pinned at creation time. */

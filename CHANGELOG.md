@@ -3,6 +3,25 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.13] - 2026-12-22
+
+### Added
+
+- **SIP credential provisioning codes (VoiceML extension)** —
+  `sip.credentialLists.credentials(listSid).provisionCode(credentialSid, { Domain })`
+  mints a single-use, 30-day device provisioning activation code. `Domain` accepts
+  a bare provisioning label or a full `<label>.vml.voice.tel` name, and the optional
+  final `{ idempotencyKey }` argument sends `Idempotency-Key`. Added the
+  `SipProvisionCode` and `CreateSipProvisionCodeRequest` models.
+
+### Changed
+
+- The vendored OpenAPI fixture is refreshed to canonical spec 0.9.13
+  (canonical snapshot SHA-256 `ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`;
+  vendored fixture SHA-256 `79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82`
+  after the established public base-URL substitution), covering 198 paths and
+  350 operations.
+
 ## [0.9.12] - 2026-12-21
 
 ### Added
