@@ -9,7 +9,7 @@
  *   - carry HTTP Basic auth exactly when the operation's `security` requires it,
  *   - send only query / form / JSON keys the operation declares, with required ones present,
  *     a declared content type, and repeated keys only for array-typed parameters.
- * Finally every operation in the spec must be reached (349/349), and every declared
+ * Finally every operation in the spec must be reached (350/350), and every declared
  * parameter must be sendable through the SDK.
  */
 
@@ -165,8 +165,8 @@ describe('spec contract', async () => {
   const calls = await walkClient(t);
 
   it('loads the vendored public spec', () => {
-    expect(loadSpec().info.version).toBe('0.9.12');
-    expect(ops).toHaveLength(349);
+    expect(loadSpec().info.version).toBe('0.9.13');
+    expect(ops).toHaveLength(350);
   });
 
   it('issues exactly one request per call (or a client-side ConfigurationError)', () => {
@@ -236,7 +236,7 @@ describe('spec contract', async () => {
     expect(problems).toEqual([]);
   });
 
-  it('reaches every spec operation (349/349)', () => {
+  it('reaches every spec operation (350/350)', () => {
     const covered = new Set<string>();
     for (const c of calls) {
       for (const r of c.requests) {
@@ -248,12 +248,12 @@ describe('spec contract', async () => {
       .map((o) => o.operationId)
       .filter((id) => !covered.has(id) && !UNCOVERABLE_OPS.includes(id));
     expect(missing).toEqual([]);
-    expect(covered.size).toBe(349);
+    expect(covered.size).toBe(350);
   });
 
-  it('sends Idempotency-Key exactly on the operations that declare it (54 POSTs)', () => {
+  it('sends Idempotency-Key exactly on the operations that declare it (55 POSTs)', () => {
     const declaring = ops.filter((o) => o.headers.has('Idempotency-Key'));
-    expect(declaring).toHaveLength(54);
+    expect(declaring).toHaveLength(55);
     expect(declaring.every((o) => o.method === 'POST')).toBe(true);
     const problems: string[] = [];
     const reached = new Set<string>();

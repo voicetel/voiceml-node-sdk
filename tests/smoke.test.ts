@@ -74,7 +74,7 @@ afterEach(() => {
 
 describe('module surface', () => {
   it('exports the right version', () => {
-    expect(VERSION).toBe('0.9.12');
+    expect(VERSION).toBe('0.9.13');
   });
 
   it('requires accountSid + apiKey', () => {
