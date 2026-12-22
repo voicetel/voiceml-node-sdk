@@ -12,6 +12,9 @@ export interface SchemaObject {
   enum?: unknown[];
   format?: string;
   pattern?: string;
+  minLength?: number;
+  maxLength?: number;
+  example?: unknown;
   items?: SchemaObject;
   properties?: Record<string, SchemaObject>;
   required?: string[];
@@ -38,7 +41,8 @@ interface OperationObject {
 }
 
 export interface Spec {
-  info: { version: string };
+  info: { version: string; contact?: { url?: string } };
+  servers?: Array<{ url: string }>;
   security?: unknown[];
   paths: Record<string, Record<string, unknown>>;
   components: {

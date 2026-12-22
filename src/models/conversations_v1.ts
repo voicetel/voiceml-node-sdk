@@ -91,6 +91,15 @@ export interface ConversationsV1ConversationMessageList {
   meta: VoiceV1Meta;
 }
 
+/** Channel-specific data for a Conversation Message. */
+export interface ConversationsV1ConversationMessageChannelMetadata {
+  conversation_sid: string | null;
+  message_sid: string | null;
+  type: string | null;
+  data: Record<string, unknown> | null;
+  url: string | null;
+}
+
 export interface CreateConversationsV1ConversationMessageRequest {
   Author?: string;
   Body?: string;
@@ -119,7 +128,7 @@ export interface ConversationsV1ConversationMessageReceipt {
   message_sid: string | null;
   channel_message_sid?: string | null;
   participant_sid?: string | null;
-  status: Open<DeliveryReceiptStatus>;
+  status: Open<DeliveryReceiptStatus> | null;
   error_code: number;
   date_created: string | null;
   date_updated: string | null;
@@ -202,6 +211,8 @@ export interface CreateConversationsV1ConversationScopedWebhookRequest {
   'Configuration.Url'?: string;
   'Configuration.Method'?: 'GET' | 'POST';
   'Configuration.FlowSid'?: string;
+  'Configuration.Filters'?: string[];
+  'Configuration.Triggers'?: string[];
   'Configuration.ReplayAfter'?: number;
 }
 
@@ -209,6 +220,9 @@ export interface UpdateConversationsV1ConversationScopedWebhookRequest {
   'Configuration.Url'?: string;
   'Configuration.Method'?: 'GET' | 'POST';
   'Configuration.FlowSid'?: string;
+  'Configuration.Filters'?: string[];
+  'Configuration.Triggers'?: string[];
+  'Configuration.ReplayAfter'?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -439,7 +453,7 @@ export interface ConversationsV1ConfigAddress {
 }
 
 export interface ConversationsV1ConfigAddressList {
-  addresses: ConversationsV1ConfigAddress[];
+  address_configurations: ConversationsV1ConfigAddress[];
   meta: VoiceV1Meta;
 }
 
@@ -576,7 +590,6 @@ export interface ListConversationsV1PageParams {
 // a `chat_service_sid` field; the request bodies are identical except where
 // the spec differs (notably: service-scoped Participant update has no
 // `Identity`/`LastReadMessageIndex`/`LastReadTimestamp`; service-scoped
-// scoped-webhook create has no `Configuration.ReplayAfter`; service-scoped
 // Configuration has its own field set).
 // ===========================================================================
 
@@ -683,7 +696,7 @@ export interface ConversationsV1ServiceConversationMessageReceipt {
   message_sid: string | null;
   channel_message_sid?: string | null;
   participant_sid?: string | null;
-  status: Open<DeliveryReceiptStatus>;
+  status: Open<DeliveryReceiptStatus> | null;
   error_code: number;
   date_created: string | null;
   date_updated: string | null;
@@ -764,21 +777,23 @@ export interface ConversationsV1ServiceConversationScopedWebhookList {
   meta: VoiceV1Meta;
 }
 
-/**
- * Service-scoped scoped-webhook create body. Note: the service-scoped variant
- * omits `Configuration.ReplayAfter` (present on the account-level surface).
- */
 export interface CreateConversationsV1ServiceConversationScopedWebhookRequest {
   Target: ScopedWebhookTarget;
   'Configuration.Url'?: string;
   'Configuration.Method'?: 'GET' | 'POST';
   'Configuration.FlowSid'?: string;
+  'Configuration.Filters'?: string[];
+  'Configuration.Triggers'?: string[];
+  'Configuration.ReplayAfter'?: number;
 }
 
 export interface UpdateConversationsV1ServiceConversationScopedWebhookRequest {
   'Configuration.Url'?: string;
   'Configuration.Method'?: 'GET' | 'POST';
   'Configuration.FlowSid'?: string;
+  'Configuration.Filters'?: string[];
+  'Configuration.Triggers'?: string[];
+  'Configuration.ReplayAfter'?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -858,7 +873,7 @@ export interface ListConversationsV1ServiceParticipantConversationParams {
 
 // ---------------------------------------------------------------------------
 // ServiceUserConversation —
-//   /v1/Services/{ChatServiceSid}/Users/{UserSid}/Conversations (list-only)
+//   /v1/Services/{ChatServiceSid}/Users/{UserSid}/Conversations
 // ---------------------------------------------------------------------------
 
 export interface ConversationsV1ServiceUserConversation {
@@ -885,6 +900,12 @@ export interface ConversationsV1ServiceUserConversation {
 export interface ConversationsV1ServiceUserConversationList {
   conversations: ConversationsV1ServiceUserConversation[];
   meta: VoiceV1Meta;
+}
+
+export interface UpdateConversationsV1ServiceUserConversationRequest {
+  NotificationLevel?: UserConversationNotificationLevel;
+  LastReadMessageIndex?: number;
+  LastReadTimestamp?: string;
 }
 
 // ---------------------------------------------------------------------------
