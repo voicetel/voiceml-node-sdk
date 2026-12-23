@@ -2,7 +2,7 @@
 
 The official TypeScript / Node client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — VoiceTel's Twilio-compatible voice, messaging and answering-machine-detection API, with end-to-end TypeScript types and dual ESM / CommonJS distribution.
 
-![Version](https://img.shields.io/badge/version-0.9.16-blue)
+![Version](https://img.shields.io/badge/version-0.9.17-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 ![Typed](https://img.shields.io/badge/typed-strict-blue)
@@ -29,7 +29,7 @@ The official TypeScript / Node client for the [VoiceML REST API](https://voicete
 ## ✨ Features
 
 ### 🛡️ Strongly Typed End-to-End
-- **Verified source snapshot:** canonical OpenAPI 0.9.16 (`7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`); the spec-driven contract test covers **355 of 355 operations** in the vendored document, checking typed request parameters and response models (method, path, host, auth and parameter names).
+- **Verified source snapshot:** canonical OpenAPI 0.9.17 (`34542bdb938256bdb7ccbc720de583ae6ab75a82d5ad1cf5ffc1172bb95e081d`); the spec-driven contract test covers **355 of 355 operations** in the vendored document, checking typed request parameters and response models (method, path, host, auth and parameter names).
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Nullable where the API is nullable.** Response fields the spec marks nullable are typed `T | null`; fields the server may omit are optional. Response enums are open (`'queued' | 'ringing' | … | (string & {})`), so a value added server-side never breaks your code.
 - **Twilio-compatible wire format** — `account_sid`, `from`, `to`, status callbacks and the paginated list envelopes use the field names Twilio's API documents.
@@ -67,8 +67,8 @@ const { Client } = require('@voicetel.com/voiceml');
 Every npm release also ships a self-contained browser bundle under `dist/browser/`, so you can load the SDK from a CDN without a bundler. jsDelivr and unpkg serve it straight from the npm tarball (pin the version in the URL):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.16/dist/browser/voiceml.global.min.js"></script>
-<!-- or: https://unpkg.com/@voicetel.com/voiceml@0.9.16/dist/browser/voiceml.global.min.js -->
+<script src="https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.17/dist/browser/voiceml.global.min.js"></script>
+<!-- or: https://unpkg.com/@voicetel.com/voiceml@0.9.17/dist/browser/voiceml.global.min.js -->
 <script>
   const { Client } = window.VoiceML;
   const client = new Client({ accountSid: 'AC…', apiKey: '…' });

@@ -165,7 +165,7 @@ describe('spec contract', async () => {
   const calls = await walkClient(t);
 
   it('loads the vendored public spec', () => {
-    expect(loadSpec().info.version).toBe('0.9.16');
+    expect(loadSpec().info.version).toBe('0.9.17');
     expect(Object.keys(loadSpec().paths)).toHaveLength(201);
     expect(ops).toHaveLength(355);
   });
