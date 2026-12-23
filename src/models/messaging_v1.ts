@@ -44,6 +44,8 @@ export interface MessagingService {
   use_inbound_webhook_on_number?: boolean | null;
   /** VoiceML extension: when enabled, inbound webhooks carry `OptOutType=START|STOP|HELP` for keyword matches. */
   advanced_opt_out?: boolean;
+  links?: Record<string, string> | null;
+  us_app_to_person_registered?: boolean | null;
 }
 
 /** List envelope for `GET /v1/Services` on the messaging host. */
