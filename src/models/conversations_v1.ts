@@ -1005,8 +1005,8 @@ export interface ConversationsV1ServiceBindingList {
 }
 
 export interface ListConversationsV1ServiceBindingParams {
-  BindingType?: ServiceBindingType;
-  Identity?: string;
+  BindingType?: ServiceBindingType[];
+  Identity?: string[];
   PageSize?: number;
   /** Zero-based page number, echoed with the continuation `PageToken`. */
   Page?: number;

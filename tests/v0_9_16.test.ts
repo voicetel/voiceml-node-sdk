@@ -38,7 +38,7 @@ const USER_CONVERSATION = {
   url: `${BASE}/v1/Services/${IS_SID}/Users/${US_SID}/Conversations/${CH_SID}`,
 };
 
-describe('OpenAPI 0.9.18', () => {
+describe('OpenAPI 0.9.19', () => {
   it('fetches account- and service-scoped message channel metadata', async () => {
     const { fetch, calls } = scriptedFetch([json(CHANNEL_METADATA), json(CHANNEL_METADATA)]);
     const c = new Client({ accountSid: ACCOUNT_SID, apiKey: API_KEY, fetch, maxRetries: 0 });

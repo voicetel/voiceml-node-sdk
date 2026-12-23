@@ -564,9 +564,9 @@ describe('Phase 4 — ServiceBinding', () => {
     ]);
     const c = new Client({ accountSid: ACCOUNT_SID, apiKey: API_KEY, fetch });
     const b = c.conversationsV1.services(IS_SID).bindings;
-    await b.list({ BindingType: 'apn', Identity: 'alice' });
+    await b.list({ BindingType: ['apn', 'gcm'], Identity: ['alice', 'bob'] });
     expect(calls[0].url).toBe(
-      `${BASE}/v1/Services/${IS_SID}/Bindings?BindingType=apn&Identity=alice`,
+      `${BASE}/v1/Services/${IS_SID}/Bindings?BindingType=apn&BindingType=gcm&Identity=alice&Identity=bob`,
     );
     await b.fetch(BS_SID);
     expect(calls[1].url).toBe(`${BASE}/v1/Services/${IS_SID}/Bindings/${BS_SID}`);
