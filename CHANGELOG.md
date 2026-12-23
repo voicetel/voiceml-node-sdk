@@ -3,6 +3,15 @@
 All notable changes to `@voicetel.com/voiceml` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Update development dependencies to `globals` 17.15.1 and
+  `typescript-eslint` 8.77.0. TypeScript remains on the compatible 6.0 line until
+  the linter supports TypeScript 7.
+- Run lint and package checks on Node 26, and test on Node 20, 22, 24, and 26.
+
 ## [0.9.18] - 2026-12-23
 
 This release includes the canonical 0.9.18 API changes.
