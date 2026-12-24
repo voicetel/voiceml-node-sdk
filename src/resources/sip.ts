@@ -416,6 +416,14 @@ export class SipCredentialsResource extends BaseResource {
       form: body,
     });
   }
+
+  /** Revoke a device provisioning activation code (VoiceML extension). */
+  async deleteProvisionCode(credentialSid: string, provisionCodeSid: string): Promise<void> {
+    await this.t.request<void>({
+      method: 'DELETE',
+      path: this.root(credentialSid, 'ProvisionCodes', provisionCodeSid),
+    });
+  }
 }
 
 export class SipCredentialListsResource extends BaseResource {

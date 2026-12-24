@@ -12,6 +12,24 @@ All notable changes to `@voicetel.com/voiceml` are documented here. The format f
   the linter supports TypeScript 7.
 - Run lint and package checks on Node 26, and test on Node 20, 22, 24, and 26.
 
+## [0.9.20] - 2026-12-24
+
+This release includes the canonical 0.9.20 API changes.
+
+### Added
+
+- **SIP credential provisioning-code revocation (VoiceML extension)** —
+  `sip.credentialLists.credentials(listSid).deleteProvisionCode(credentialSid, provisionCodeSid)`
+  revokes one activation grant. The request sends no body and resolves when the
+  API answers 204; canonical API errors retain their existing SDK mappings.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.20
+  (canonical snapshot SHA-256 `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`;
+  vendored fixture SHA-256 `d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260`),
+  covering 202 paths and 356 operations. The idempotency-enabled operation count remains 55.
+
 ## [0.9.19] - 2026-12-23
 
 This release includes the canonical 0.9.19 API changes.
