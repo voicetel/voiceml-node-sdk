@@ -2,6 +2,7 @@ import { ConfigurationError, PaginationError } from './errors.js';
 import { resolveProductBaseUrls } from './hosts.js';
 import { nextPageLink, paginate, type PageItem } from './pagination.js';
 import {
+  VoiceV2RecordingConfigurationsResource,
   AccountsResource,
   ApplicationsResource,
   AssistantsV1Resource,
@@ -109,6 +110,7 @@ export class Client {
   readonly sip: SipResource;
   readonly routesV2: RoutesV2Resource;
   readonly voiceV1: VoiceV1Resource;
+  readonly voiceV2RecordingConfigurations: VoiceV2RecordingConfigurationsResource;
   readonly conversationsV1: ConversationsV1Resource;
   readonly assistantsV1: AssistantsV1Resource;
   readonly diagnostics: DiagnosticsResource;
@@ -180,6 +182,7 @@ export class Client {
     this.sip = new SipResource(t);
     this.routesV2 = new RoutesV2Resource(t);
     this.voiceV1 = new VoiceV1Resource(t);
+    this.voiceV2RecordingConfigurations = new VoiceV2RecordingConfigurationsResource(t);
     this.conversationsV1 = new ConversationsV1Resource(this.#conversationsTransport);
     this.assistantsV1 = new AssistantsV1Resource(t);
     this.diagnostics = new DiagnosticsResource(t);
