@@ -36,6 +36,10 @@ const INLINE_NESTED: Record<string, string> = {
   'ExportList.exports': 'ExportEntry',
   'IncomingPhoneNumber.capabilities': 'IncomingPhoneNumberCapabilities',
   'SipRegistration.active_call': 'SipRegistrationActiveCall',
+  'VoiceV2RecordingConfigurationObject.compositionPolicy': 'VoiceV2RecordingCompositionPolicy',
+  'VoiceV2RecordingConfigurationObject.features': 'VoiceV2RecordingFeature',
+  'VoiceV2RecordingConfigurationObject.mediaTransformations': 'VoiceV2RecordingMediaTransformation',
+  'VoiceV2RecordingConfigurationList.meta': 'VoiceV2RecordingListMeta',
 };
 
 /**

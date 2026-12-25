@@ -12,6 +12,24 @@ All notable changes to `@voicetel.com/voiceml` are documented here. The format f
   the linter supports TypeScript 7.
 - Run lint and package checks on Node 26, and test on Node 20, 22, 24, and 26.
 
+## [0.9.21] - 2026-12-25
+
+This release includes the canonical 0.9.21 API changes.
+
+### Added
+
+- **Voice v2 Recording Configurations** — `voiceV2RecordingConfigurations` on `Client`
+  (`create`, `fetch`, `list`, `update`, `delete`) for `/v2/Configurations/Recording`
+  and `/v2/Configurations/Recording/{IdOrUniqueName}` (`voice.v2.recordingConfigurations.*`)
+  on the default host with JSON bodies and `{content, meta}` list pages.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.21
+  (canonical snapshot SHA-256 `08a01232fad6d3ee6d64f2e942b57b9b8e1de25ea8f6cac6e9dbee6640c07018`;
+  vendored fixture SHA-256 `dc90b51a09f7e524ef03901327b356a29221bc6bad7427c14e0e2e88228a5c69`),
+  covering 204 paths and 361 operations.
+
 ## [0.9.20] - 2026-12-24
 
 This release includes the canonical 0.9.20 API changes.

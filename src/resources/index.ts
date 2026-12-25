@@ -127,3 +127,4 @@ export {
   VoiceV1DialingPermissionsCountriesResource,
 } from './voice_v1.js';
 export type { VoiceV1ConnectionPoliciesCallable } from './voice_v1.js';
+export { VoiceV2RecordingConfigurationsResource } from './voice_v2_recording_configurations.js';

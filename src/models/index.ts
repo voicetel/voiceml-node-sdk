@@ -22,3 +22,4 @@ export * from './siprec.js';
 export * from './streams.js';
 export * from './transcriptions.js';
 export * from './voice_v1.js';
+export * from './voice_v2_recording_configurations.js';
