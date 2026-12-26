@@ -81,6 +81,24 @@ export interface SipProvisionCode {
   expires_at: string;
 }
 
+/** A SIP Domain user's voicemail message-waiting counts (VoiceML extension #833). */
+export interface SipMessageWaiting {
+  account_sid: string;
+  domain_sid: string;
+  username: string;
+  new_messages: number;
+  old_messages: number;
+  messages_waiting: boolean;
+  date_updated: string;
+  uri: string;
+}
+
+/** Form body for `POST /SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json`. */
+export interface UpdateSipMessageWaitingRequest {
+  NewMessages?: number;
+  OldMessages?: number;
+}
+
 /** A named bag of CIDR-bound IP addresses — Twilio-compatible `AL…`. */
 export interface SipIpAccessControlList {
   sid: string | null;
