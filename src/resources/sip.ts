@@ -20,7 +20,9 @@ import type {
   SipDomainList,
   SipDomainMapping,
   SipDomainRecording,
+  SipMessageWaiting,
   UpdateSipDomainRecordingRequest,
+  UpdateSipMessageWaitingRequest,
   SipIpAccessControlList,
   SipIpAccessControlListList,
   SipIpAccessControlListMappingList,
@@ -316,6 +318,32 @@ export class SipDomainsResource extends BaseResource {
       method: 'POST',
       path: this.path('SIP', 'Domains', domainSid, 'Recording'),
       form: body,
+    });
+  }
+
+  async fetchMessageWaiting(domainSid: string, username: string): Promise<SipMessageWaiting> {
+    return this.t.request<SipMessageWaiting>({
+      method: 'GET',
+      path: this.path('SIP', 'Domains', domainSid, 'MessageWaiting', username),
+    });
+  }
+
+  async updateMessageWaiting(
+    domainSid: string,
+    username: string,
+    body: UpdateSipMessageWaitingRequest = {},
+  ): Promise<SipMessageWaiting> {
+    return this.t.request<SipMessageWaiting>({
+      method: 'POST',
+      path: this.path('SIP', 'Domains', domainSid, 'MessageWaiting', username),
+      form: body,
+    });
+  }
+
+  async deleteMessageWaiting(domainSid: string, username: string): Promise<void> {
+    await this.t.request<void>({
+      method: 'DELETE',
+      path: this.path('SIP', 'Domains', domainSid, 'MessageWaiting', username),
     });
   }
 
