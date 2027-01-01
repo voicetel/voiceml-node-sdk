@@ -55,8 +55,15 @@ const RENAMED: Record<string, string> = { Error: 'ErrorBody' };
 /**
  * Component schemas that are not standalone response models. `ServicesSharedResponse` is a
  * `oneOf` over `ConversationsV1Service` / `MessagingService` (each checked on its own).
+ * The two provider credential schemas are secret-bearing diagnostic responses and remain
+ * outside the SDK surface in this source-only refresh.
  */
-const NOT_MODELS = new Set(['ServicesSharedResponse', 'ServicesSharedListResponse']);
+const NOT_MODELS = new Set([
+  'ServicesSharedResponse',
+  'ServicesSharedListResponse',
+  'MeetingProviderCredentials',
+  'RTCTurnProviderCredentials',
+]);
 
 function flattenSchema(spec: ReturnType<typeof loadSpec>, schema: SchemaObject): SchemaObject {
   const base = deref(spec, schema) ?? schema;

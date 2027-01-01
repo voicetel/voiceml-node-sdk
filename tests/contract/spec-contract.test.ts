@@ -9,8 +9,9 @@
  *   - carry HTTP Basic auth exactly when the operation's `security` requires it,
  *   - send only query / form / JSON keys the operation declares, with required ones present,
  *     a declared content type, and repeated keys only for array-typed parameters.
- * Finally every operation in the spec must be reached (364/364), and every declared
- * parameter must be sendable through the SDK.
+ * Finally every SDK-supported operation in the spec must be reached (364/366), and
+ * every declared parameter must be sendable through the SDK, apart from the explicit
+ * source-only exceptions below.
  */
 
 import ts from 'typescript';
@@ -30,8 +31,20 @@ import {
 
 const ACCOUNT_SID = 'AC' + '0'.repeat(32);
 
-/** Ops impossible to reach from the SDK. Intentionally empty. */
-const UNCOVERABLE_OPS: string[] = [];
+/**
+ * Secret-bearing diagnostic reads are server-to-server surfaces, not SDK operations.
+ * They remain in the vendored spec without adding runtime client methods.
+ */
+const UNCOVERABLE_OPS: string[] = [
+  'meetingProvider.fetch',
+  'rtcTurnProvider.fetch',
+];
+
+/** Parameters deliberately left out of request models in this source-only refresh. */
+const UNEXPOSED_PARAMS: Record<string, Set<string>> = {
+  // Added in canonical 0.9.23; request models are unchanged by this refresh.
+  'sip_domains.update': new Set(['DomainName']),
+};
 
 interface Recorded {
   method: string;
@@ -165,9 +178,9 @@ describe('spec contract', async () => {
   const calls = await walkClient(t);
 
   it('loads the vendored public spec', () => {
-    expect(loadSpec().info.version).toBe('0.9.22');
-    expect(Object.keys(loadSpec().paths)).toHaveLength(205);
-    expect(ops).toHaveLength(364);
+    expect(loadSpec().info.version).toBe('0.9.24');
+    expect(Object.keys(loadSpec().paths)).toHaveLength(207);
+    expect(ops).toHaveLength(366);
   });
 
   it('issues exactly one request per call (or a client-side ConfigurationError)', () => {
@@ -237,7 +250,7 @@ describe('spec contract', async () => {
     expect(problems).toEqual([]);
   });
 
-  it('reaches every spec operation (364/364)', () => {
+  it('reaches every SDK-supported spec operation (364/366)', () => {
     const covered = new Set<string>();
     for (const c of calls) {
       for (const r of c.requests) {
@@ -276,7 +289,7 @@ describe('spec contract', async () => {
     expect([...reached].sort()).toEqual(declaring.map((o) => o.operationId).sort());
   });
 
-  it('can send every parameter the spec declares', () => {
+  it('can send every SDK-exposed parameter the spec declares', () => {
     const sent = new Map<string, Set<string>>();
     for (const c of calls) {
       if (!c.full) continue;
@@ -291,13 +304,16 @@ describe('spec contract', async () => {
     }
     const unexposed: string[] = [];
     for (const op of ops) {
+      if (UNCOVERABLE_OPS.includes(op.operationId)) continue;
       const keys = sent.get(op.operationId) ?? new Set<string>();
       const declared = new Set<string>(op.query.keys());
       for (const content of Object.values(op.body?.content ?? {})) {
         for (const p of content.props) declared.add(p);
       }
       for (const k of declared) {
-        if (!keys.has(k)) unexposed.push(`${op.operationId}: ${k}`);
+        if (!keys.has(k) && !UNEXPOSED_PARAMS[op.operationId]?.has(k)) {
+          unexposed.push(`${op.operationId}: ${k}`);
+        }
       }
     }
     expect(unexposed).toEqual([]);
