@@ -12,6 +12,22 @@ All notable changes to `@voicetel.com/voiceml` are documented here. The format f
   the linter supports TypeScript 7.
 - Run lint and package checks on Node 26, and test on Node 20, 22, 24, and 26.
 
+## [0.9.24] - 2027-01-01
+
+This source-only update includes the canonical 0.9.24 API changes.
+
+### Changed
+
+- Corrected the Balance response descriptions to describe live carrier-billing values and the
+  `0.00` / `USD` fallback behavior.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.24
+  (canonical JSON SHA-256 `1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d`;
+  canonical YAML SHA-256 `aef2d9858456381e726ab8d5f24386ab0671039efdc06a263770b272042bbe9b`;
+  vendored fixture SHA-256 `631a020674312d4bbea913a4deee2c268c16b4596fa13691756e5877dc30e2ec`),
+  covering 207 paths and 366 operations. The two secret diagnostic provider reads and the
+  pre-existing SIP Domain update `DomainName` parameter remain explicit contract-test exceptions;
+  no runtime operations, request/response models or behavior changed.
+
 ## [0.9.22] - 2026-12-26
 
 This release includes the canonical 0.9.22 API changes.
