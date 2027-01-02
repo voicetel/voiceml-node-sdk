@@ -1077,7 +1077,7 @@ export interface ConversationsV1ServiceWebhookConfiguration {
   pre_webhook_url?: string | null;
   post_webhook_url?: string | null;
   filters?: string[] | null;
-  method?: Open<'GET' | 'POST'>;
+  method?: Open<'GET' | 'POST'> | null;
   url?: string | null;
 }
 

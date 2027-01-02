@@ -12,6 +12,23 @@ All notable changes to `@voicetel.com/voiceml` are documented here. The format f
   the linter supports TypeScript 7.
 - Run lint and package checks on Node 26, and test on Node 20, 22, 24, and 26.
 
+## [0.9.25] - 2027-01-02
+
+This source-only update includes the canonical 0.9.25 API changes.
+
+### Changed
+
+- Made `ConversationsV1ServiceWebhookConfiguration.method` nullable in the response model and
+  vendored schema, with the canonical `GET`, `POST` and `null` enum values; update request
+  methods remain `GET` / `POST`.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.25
+  (canonical JSON SHA-256 `39ff1d105e50da0d04ead719b9fb1c06e90fe6fb63c8c2287df3b3fff280881e`;
+  canonical YAML SHA-256 `891d787202e4bfec363cc5353dc397c304063b9d56ad7afdcfd72d9721fc02b1`;
+  vendored fixture SHA-256 `8bbf111270a6b96bef207a575af55cb628ae8202ba4e83ef6baa8f373e0970fc`),
+  covering 207 paths and 366 operations. The two secret diagnostic provider reads and the
+  pre-existing SIP Domain update `DomainName` parameter remain explicit contract-test exceptions;
+  no runtime operations or behavior changed.
+
 ## [0.9.24] - 2027-01-01
 
 This source-only update includes the canonical 0.9.24 API changes.
